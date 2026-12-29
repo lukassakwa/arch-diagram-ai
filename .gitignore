@@ -1,0 +1,17 @@
+# Wynik budowania
+target/
+dependency-reduced-pom.xml
+
+# Narzedzia tylko dla tej maszyny (Maven, certyfikaty)
+/tools/
+
+# IDE i system
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Sekrety
+.env
+.env.*
