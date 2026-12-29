@@ -1,0 +1,364 @@
+[
+  {
+    "id": "S1",
+    "repository": "microservice-kafka",
+    "change": {
+      "title": "S1",
+      "elements": [
+        {
+          "kind": "CHANGED",
+          "id": "order",
+          "description": "inne działanie",
+          "reason": "test"
+        }
+      ]
+    },
+    "certain": [
+      "order start CustomerTestDataGenerator.generateTestData()",
+      "order start ItemTestDataGenerator.generateTestData()",
+      "order GET /",
+      "order GET /form.html",
+      "order POST /line",
+      "order GET /{id}",
+      "order POST /",
+      "order DELETE /{id}",
+      "order GET /order",
+      "order POST /order",
+      "order GET /order/{id}",
+      "order PUT /order/{id}",
+      "order PATCH /order/{id}",
+      "order DELETE /order/{id}"
+    ],
+    "possible": [],
+    "technical": false
+  },
+  {
+    "id": "S2",
+    "repository": "microservice-kafka",
+    "change": {
+      "title": "S2",
+      "elements": [
+        {
+          "kind": "REMOVED",
+          "id": "zookeeper",
+          "description": "inne działanie",
+          "reason": "test"
+        }
+      ]
+    },
+    "certain": [],
+    "possible": [],
+    "technical": true
+  },
+  {
+    "id": "S3",
+    "repository": "microservice-kafka",
+    "change": {
+      "title": "S3",
+      "relations": [
+        {
+          "kind": "ADDED",
+          "from": "kafka",
+          "to": "nowy",
+          "reason": "test",
+          "protocol": "Kafka",
+          "label": "topik order"
+        }
+      ],
+      "elements": [
+        {
+          "kind": "ADDED",
+          "id": "nowy",
+          "reason": "test"
+        }
+      ]
+    },
+    "certain": [
+      "order POST /"
+    ],
+    "possible": [],
+    "technical": false
+  },
+  {
+    "id": "S4",
+    "repository": "microservice-kafka",
+    "change": {
+      "title": "S4",
+      "relations": [
+        {
+          "kind": "CHANGED",
+          "from": "order",
+          "to": "postgres",
+          "reason": "test",
+          "newLabel": "baza orders"
+        }
+      ]
+    },
+    "certain": [
+      "order start CustomerTestDataGenerator.generateTestData()",
+      "order start ItemTestDataGenerator.generateTestData()",
+      "order GET /",
+      "order GET /form.html",
+      "order POST /line",
+      "order GET /{id}",
+      "order POST /",
+      "order DELETE /{id}",
+      "order GET /order",
+      "order POST /order",
+      "order GET /order/{id}",
+      "order PUT /order/{id}",
+      "order PATCH /order/{id}",
+      "order DELETE /order/{id}"
+    ],
+    "possible": [],
+    "technical": false
+  },
+  {
+    "id": "S5",
+    "repository": "microservice-kafka",
+    "change": {
+      "title": "S5",
+      "relations": [
+        {
+          "kind": "REMOVED",
+          "from": "apache",
+          "to": "invoicing",
+          "reason": "test"
+        }
+      ]
+    },
+    "certain": [
+      "invoicing GET /{id}",
+      "invoicing GET /"
+    ],
+    "possible": [],
+    "technical": false
+  },
+  {
+    "id": "S6",
+    "repository": "microservice-kafka",
+    "change": {
+      "title": "S6",
+      "elements": [
+        {
+          "kind": "REMOVED",
+          "id": "shipping",
+          "description": "inne działanie",
+          "reason": "test"
+        }
+      ]
+    },
+    "certain": [
+      "order POST /",
+      "shipping GET /{id}",
+      "shipping GET /"
+    ],
+    "possible": [],
+    "technical": false
+  },
+  {
+    "id": "S7",
+    "repository": "microservice-kafka",
+    "change": {
+      "title": "S7",
+      "elements": [
+        {
+          "kind": "REMOVED",
+          "id": "kafka",
+          "description": "inne działanie",
+          "reason": "test"
+        }
+      ]
+    },
+    "certain": [
+      "order POST /"
+    ],
+    "possible": [],
+    "technical": false
+  },
+  {
+    "id": "S8",
+    "repository": "ewolff-microservice",
+    "change": {
+      "title": "S8",
+      "relations": [
+        {
+          "kind": "REMOVED",
+          "from": "order",
+          "to": "customer",
+          "reason": "test"
+        }
+      ]
+    },
+    "certain": [
+      "order GET /",
+      "order GET /form.html",
+      "order POST /line",
+      "order GET /{id}",
+      "order POST /",
+      "order DELETE /{id}"
+    ],
+    "possible": [
+      "order GET /order",
+      "order POST /order",
+      "order GET /order/{id}",
+      "order PUT /order/{id}",
+      "order PATCH /order/{id}",
+      "order DELETE /order/{id}"
+    ],
+    "technical": false
+  },
+  {
+    "id": "S9",
+    "repository": "ewolff-microservice",
+    "change": {
+      "title": "S9",
+      "elements": [
+        {
+          "kind": "REMOVED",
+          "id": "eureka",
+          "description": "inne działanie",
+          "reason": "test"
+        }
+      ]
+    },
+    "certain": [],
+    "possible": [],
+    "technical": true
+  },
+  {
+    "id": "S10",
+    "repository": "ewolff-microservice",
+    "change": {
+      "title": "S10",
+      "elements": [
+        {
+          "kind": "REMOVED",
+          "id": "customer",
+          "description": "inne działanie",
+          "reason": "test"
+        }
+      ]
+    },
+    "certain": [
+      "customer start CustomerApp.generateTestData()",
+      "customer GET /customer",
+      "customer POST /customer",
+      "customer GET /customer/{id}",
+      "customer PUT /customer/{id}",
+      "customer PATCH /customer/{id}",
+      "customer DELETE /customer/{id}",
+      "customer GET /{id}.html",
+      "customer GET /list.html",
+      "customer GET /form.html",
+      "customer POST /form.html",
+      "customer PUT /{id}.html",
+      "customer DELETE /{id}.html",
+      "order GET /",
+      "order GET /form.html",
+      "order POST /line",
+      "order GET /{id}",
+      "order POST /",
+      "order DELETE /{id}"
+    ],
+    "possible": [
+      "order GET /order",
+      "order POST /order",
+      "order GET /order/{id}",
+      "order PUT /order/{id}",
+      "order PATCH /order/{id}",
+      "order DELETE /order/{id}"
+    ],
+    "technical": false
+  },
+  {
+    "id": "S11",
+    "repository": "spring-petclinic-microservices",
+    "change": {
+      "title": "S11",
+      "relations": [
+        {
+          "kind": "REMOVED",
+          "from": "api-gateway",
+          "to": "customers-service",
+          "reason": "test",
+          "label": "trasa /api/customer"
+        }
+      ]
+    },
+    "certain": [
+      "customers-service POST /owners",
+      "customers-service GET /owners/{ownerId}",
+      "customers-service GET /owners",
+      "customers-service PUT /owners/{ownerId}",
+      "customers-service GET /petTypes",
+      "customers-service POST /owners/{ownerId}/pets",
+      "customers-service PUT /owners/*/pets/{petId}",
+      "customers-service GET /owners/*/pets/{petId}"
+    ],
+    "possible": [],
+    "technical": false
+  },
+  {
+    "id": "S12",
+    "repository": "spring-petclinic-microservices",
+    "change": {
+      "title": "S12",
+      "relations": [
+        {
+          "kind": "REMOVED",
+          "from": "api-gateway",
+          "to": "customers-service",
+          "reason": "test",
+          "label": "GET /owners/{ownerId}"
+        }
+      ]
+    },
+    "certain": [
+      "api-gateway GET /api/gateway/owners/{ownerId}"
+    ],
+    "possible": [],
+    "technical": false
+  },
+  {
+    "id": "S13",
+    "repository": "spring-petclinic-microservices",
+    "change": {
+      "title": "S13",
+      "relations": [
+        {
+          "kind": "REMOVED",
+          "from": "genai-service",
+          "to": "customers-service",
+          "reason": "test"
+        }
+      ]
+    },
+    "certain": [],
+    "possible": [
+      "genai-service POST /chatclient"
+    ],
+    "technical": false
+  },
+  {
+    "id": "S14",
+    "repository": "spring-petclinic-microservices",
+    "change": {
+      "title": "S14",
+      "elements": [
+        {
+          "kind": "REMOVED",
+          "id": "vets-service",
+          "description": "inne działanie",
+          "reason": "test"
+        }
+      ]
+    },
+    "certain": [
+      "vets-service GET /vets",
+      "genai-service start VectorStoreController.loadVetDataToVectorStoreOnStartup(ApplicationStartedEvent)"
+    ],
+    "possible": [],
+    "technical": false
+  }
+]

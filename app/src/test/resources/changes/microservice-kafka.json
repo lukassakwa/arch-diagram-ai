@@ -1,0 +1,25 @@
+{
+  "title": "Powiadomienia o zamówieniach",
+  "elements": [
+    {"kind": "ADDED", "id": "notification", "description": "Wysyła klientowi e-mail po złożeniu zamówienia.",
+      "reason": "Klient ma dostać potwierdzenie bez czekania na wysyłkę."},
+    {"kind": "ADDED", "id": "poczta", "role": "external", "description": "Dostawca poczty.",
+      "reason": "Architekt nie chce utrzymywać własnego serwera poczty."},
+    {"kind": "CHANGED", "id": "order", "description": "ponawia wysłanie zdarzenia, gdy Kafka nie odpowiada",
+      "reason": "Dziś zamówienie zostaje zapisane, a zdarzenie może przepaść."},
+    {"kind": "CHANGED", "id": "kafka", "description": "nowsza wersja, która działa bez Zookeepera",
+      "reason": "Wersja 2.5.0 wymaga Zookeepera."},
+    {"kind": "REMOVED", "id": "zookeeper", "reason": "Kafka przechodzi na KRaft."}
+  ],
+  "relations": [
+    {"kind": "ADDED", "from": "kafka", "to": "notification", "protocol": "Kafka", "label": "topik order",
+      "reason": "Zdarzenie o zamówieniu już istnieje."},
+    {"kind": "ADDED", "from": "notification", "to": "poczta", "protocol": "SMTP", "label": "e-mail do klienta",
+      "reason": "Wysyłka przez dostawcę."},
+    {"kind": "CHANGED", "from": "order", "to": "postgres", "newLabel": "baza orders",
+      "reason": "Ujednolicenie nazw baz.",
+      "basedOn": [{"file": "microservice-kafka/microservice-kafka-order/src/main/resources/application.properties", "line": 9,
+        "snippet": "spring.datasource.url=jdbc:postgresql://postgres/dborder"}]},
+    {"kind": "REMOVED", "from": "apache", "to": "invoicing", "reason": "Faktury nie będą dostępne z zewnątrz."}
+  ]
+}
