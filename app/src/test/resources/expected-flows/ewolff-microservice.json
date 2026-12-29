@@ -1,0 +1,508 @@
+{
+  "system": "ewolff/microservice @ a2aed7d66ce4bc5158cfbe47cb3502079847cce4",
+  "flows": [
+    {
+      "id": "E1",
+      "name": "Złożenie zamówienia",
+      "start": {
+        "serviceId": "order",
+        "kind": "HTTP",
+        "method": "POST",
+        "path": "/",
+        "externalPath": "/order/",
+        "evidence": {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 69, "snippet": "@RequestMapping(value = \"/\", method = RequestMethod.POST)"}
+      },
+      "steps": [
+        {
+          "from": "uzytkownik",
+          "to": "zuul",
+          "kind": "HTTP",
+          "label": "POST /order/",
+          "evidence": [{"file": "docker/docker-compose.yml", "line": 23, "snippet": "- \"8080:8080\""}],
+          "nested": [
+            {
+              "from": "zuul",
+              "to": "order",
+              "kind": "HTTP",
+              "label": "POST /",
+              "evidence": [
+                {"file": "microservice-demo/microservice-demo-zuul-server/src/main/java/com/ewolff/microservice/zuulserver/ZuulApplication.java", "line": 8, "snippet": "@EnableZuulProxy"},
+                {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 69, "snippet": "@RequestMapping(value = \"/\", method = RequestMethod.POST)"}
+              ],
+              "nested": [
+                {
+                  "from": "order",
+                  "to": "catalog",
+                  "kind": "HTTP",
+                  "label": "GET /catalog/",
+                  "note": "lista produktów (@ModelAttribute)",
+                  "anyOrder": "modelAttribute",
+                  "evidence": [
+                    {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/clients/CatalogClient.java", "line": 86, "snippet": "PagedModel<Item> pagedResources = restTemplate.getForObject("},
+                    {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 40, "snippet": "return catalogClient.findAll();"}
+                  ],
+                  "nested": [
+                    {
+                      "from": "catalog",
+                      "to": "catalog",
+                      "kind": "DATABASE",
+                      "note": "odczyt produktów (Spring Data REST)",
+                      "evidence": [
+                        {"file": "microservice-demo/microservice-demo-catalog/src/main/java/com/ewolff/microservice/catalog/ItemRepository.java", "line": 9, "snippet": "@RepositoryRestResource(collectionResourceRel = \"catalog\", path = \"catalog\")"}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "from": "order",
+                  "to": "customer",
+                  "kind": "HTTP",
+                  "label": "GET /customer/",
+                  "note": "lista klientów (@ModelAttribute)",
+                  "anyOrder": "modelAttribute",
+                  "evidence": [
+                    {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/clients/CustomerClient.java", "line": 88, "snippet": ".getForObject(customerURL(),"},
+                    {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 45, "snippet": "return customerClient.findAll();"}
+                  ],
+                  "nested": [
+                    {
+                      "from": "customer",
+                      "to": "customer",
+                      "kind": "DATABASE",
+                      "note": "odczyt klientów (Spring Data REST)",
+                      "evidence": [
+                        {"file": "microservice-demo/microservice-demo-customer/src/main/java/com/ewolff/microservice/customer/CustomerRepository.java", "line": 9, "snippet": "@RepositoryRestResource(collectionResourceRel = \"customer\", path = \"customer\")"}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "from": "order",
+                  "to": "order",
+                  "kind": "INTERNAL",
+                  "note": "sprawdzenie, czy zamówienie ma pozycje",
+                  "evidence": [
+                    {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/logic/OrderService.java", "line": 26, "snippet": "if (order.getNumberOfLines() == 0) {"}
+                  ]
+                },
+                {
+                  "from": "order",
+                  "to": "customer",
+                  "kind": "HTTP",
+                  "label": "GET /customer/{id}",
+                  "note": "sprawdzenie klienta",
+                  "evidence": [
+                    {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/clients/CustomerClient.java", "line": 61, "snippet": "ResponseEntity<String> entity = restTemplate.getForEntity("},
+                    {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/logic/OrderService.java", "line": 29, "snippet": "if (!customerClient.isValidCustomerId(order.getCustomerId())) {"}
+                  ],
+                  "nested": [
+                    {
+                      "from": "customer",
+                      "to": "customer",
+                      "kind": "DATABASE",
+                      "note": "odczyt klienta (Spring Data REST)",
+                      "evidence": [
+                        {"file": "microservice-demo/microservice-demo-customer/src/main/java/com/ewolff/microservice/customer/CustomerRepository.java", "line": 9, "snippet": "@RepositoryRestResource(collectionResourceRel = \"customer\", path = \"customer\")"}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "from": "order",
+                  "to": "order",
+                  "kind": "DATABASE",
+                  "note": "zapis zamówienia",
+                  "evidence": [
+                    {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/logic/OrderService.java", "line": 32, "snippet": "return orderRepository.save(order);"}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "uncertain": [
+        {
+          "from": "order",
+          "to": "customer",
+          "kind": "HTTP",
+          "label": "GET /customer/{id}",
+          "evidence": [
+            {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/clients/CustomerClient.java", "line": 107, "snippet": "return restTemplate.getForObject(customerURL() + customerId,"}
+          ],
+          "nested": [
+            {
+              "from": "customer",
+              "to": "customer",
+              "kind": "DATABASE",
+              "note": "odczyt klienta (Spring Data REST)",
+              "evidence": [
+                {"file": "microservice-demo/microservice-demo-customer/src/main/java/com/ewolff/microservice/customer/CustomerRepository.java", "line": 9, "snippet": "@RepositoryRestResource(collectionResourceRel = \"customer\", path = \"customer\")"}
+              ]
+            }
+          ]
+        },
+        {
+          "from": "order",
+          "to": "catalog",
+          "kind": "HTTP",
+          "label": "GET /catalog/{id}",
+          "evidence": [
+            {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/clients/CatalogClient.java", "line": 112, "snippet": "return restTemplate.getForObject(catalogURL() + itemId, Item.class);"}
+          ],
+          "nested": [
+            {
+              "from": "catalog",
+              "to": "catalog",
+              "kind": "DATABASE",
+              "note": "odczyt produktu (Spring Data REST)",
+              "evidence": [
+                {"file": "microservice-demo/microservice-demo-catalog/src/main/java/com/ewolff/microservice/catalog/ItemRepository.java", "line": 9, "snippet": "@RepositoryRestResource(collectionResourceRel = \"catalog\", path = \"catalog\")"}
+              ]
+            }
+          ]
+        }
+      ],
+      "outside": []
+    },
+    {
+      "id": "E2",
+      "name": "Dodanie produktu do katalogu",
+      "start": {
+        "serviceId": "catalog",
+        "kind": "HTTP",
+        "method": "POST",
+        "path": "/form.html",
+        "externalPath": "/catalog/form.html",
+        "evidence": {"file": "microservice-demo/microservice-demo-catalog/src/main/java/com/ewolff/microservice/catalog/web/CatalogController.java", "line": 40, "snippet": "@RequestMapping(value = \"/form.html\", method = RequestMethod.POST)"}
+      },
+      "steps": [
+        {
+          "from": "uzytkownik",
+          "to": "zuul",
+          "kind": "HTTP",
+          "label": "POST /catalog/form.html",
+          "evidence": [{"file": "docker/docker-compose.yml", "line": 23, "snippet": "- \"8080:8080\""}],
+          "nested": [
+            {
+              "from": "zuul",
+              "to": "catalog",
+              "kind": "HTTP",
+              "label": "POST /form.html",
+              "evidence": [
+                {"file": "microservice-demo/microservice-demo-zuul-server/src/main/java/com/ewolff/microservice/zuulserver/ZuulApplication.java", "line": 8, "snippet": "@EnableZuulProxy"},
+                {"file": "microservice-demo/microservice-demo-catalog/src/main/java/com/ewolff/microservice/catalog/web/CatalogController.java", "line": 40, "snippet": "@RequestMapping(value = \"/form.html\", method = RequestMethod.POST)"}
+              ],
+              "nested": [
+                {
+                  "from": "catalog",
+                  "to": "catalog",
+                  "kind": "DATABASE",
+                  "note": "zapis produktu",
+                  "evidence": [
+                    {"file": "microservice-demo/microservice-demo-catalog/src/main/java/com/ewolff/microservice/catalog/web/CatalogController.java", "line": 42, "snippet": "Item = itemRepository.save(Item);"}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "uncertain": [],
+      "outside": []
+    },
+    {
+      "id": "E3",
+      "name": "Dodanie pozycji do zamówienia",
+      "start": {
+        "serviceId": "order",
+        "kind": "HTTP",
+        "method": "POST",
+        "path": "/line",
+        "externalPath": "/order/line",
+        "evidence": {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 58, "snippet": "@RequestMapping(value = \"/line\", method = RequestMethod.POST)"}
+      },
+      "steps": [
+        {
+          "from": "uzytkownik",
+          "to": "zuul",
+          "kind": "HTTP",
+          "label": "POST /order/line",
+          "evidence": [{"file": "docker/docker-compose.yml", "line": 23, "snippet": "- \"8080:8080\""}],
+          "nested": [
+            {
+              "from": "zuul",
+              "to": "order",
+              "kind": "HTTP",
+              "label": "POST /line",
+              "evidence": [
+                {"file": "microservice-demo/microservice-demo-zuul-server/src/main/java/com/ewolff/microservice/zuulserver/ZuulApplication.java", "line": 8, "snippet": "@EnableZuulProxy"},
+                {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 58, "snippet": "@RequestMapping(value = \"/line\", method = RequestMethod.POST)"}
+              ],
+              "nested": [
+                {
+                  "from": "order",
+                  "to": "catalog",
+                  "kind": "HTTP",
+                  "label": "GET /catalog/",
+                  "note": "lista produktów (@ModelAttribute)",
+                  "anyOrder": "modelAttribute",
+                  "evidence": [
+                    {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/clients/CatalogClient.java", "line": 86, "snippet": "PagedModel<Item> pagedResources = restTemplate.getForObject("},
+                    {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 40, "snippet": "return catalogClient.findAll();"}
+                  ],
+                  "nested": [
+                    {
+                      "from": "catalog",
+                      "to": "catalog",
+                      "kind": "DATABASE",
+                      "note": "odczyt produktów (Spring Data REST)",
+                      "evidence": [
+                        {"file": "microservice-demo/microservice-demo-catalog/src/main/java/com/ewolff/microservice/catalog/ItemRepository.java", "line": 9, "snippet": "@RepositoryRestResource(collectionResourceRel = \"catalog\", path = \"catalog\")"}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "from": "order",
+                  "to": "customer",
+                  "kind": "HTTP",
+                  "label": "GET /customer/",
+                  "note": "lista klientów (@ModelAttribute)",
+                  "anyOrder": "modelAttribute",
+                  "evidence": [
+                    {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/clients/CustomerClient.java", "line": 88, "snippet": ".getForObject(customerURL(),"},
+                    {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 45, "snippet": "return customerClient.findAll();"}
+                  ],
+                  "nested": [
+                    {
+                      "from": "customer",
+                      "to": "customer",
+                      "kind": "DATABASE",
+                      "note": "odczyt klientów (Spring Data REST)",
+                      "evidence": [
+                        {"file": "microservice-demo/microservice-demo-customer/src/main/java/com/ewolff/microservice/customer/CustomerRepository.java", "line": 9, "snippet": "@RepositoryRestResource(collectionResourceRel = \"customer\", path = \"customer\")"}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "from": "order",
+                  "to": "catalog",
+                  "kind": "HTTP",
+                  "label": "GET /catalog/",
+                  "note": "wybór pierwszego produktu",
+                  "evidence": [
+                    {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/clients/CatalogClient.java", "line": 86, "snippet": "PagedModel<Item> pagedResources = restTemplate.getForObject("},
+                    {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 60, "snippet": "order.addLine(0, catalogClient.findAll().iterator().next().getItemId());"}
+                  ],
+                  "nested": [
+                    {
+                      "from": "catalog",
+                      "to": "catalog",
+                      "kind": "DATABASE",
+                      "note": "odczyt produktów (Spring Data REST)",
+                      "evidence": [
+                        {"file": "microservice-demo/microservice-demo-catalog/src/main/java/com/ewolff/microservice/catalog/ItemRepository.java", "line": 9, "snippet": "@RepositoryRestResource(collectionResourceRel = \"catalog\", path = \"catalog\")"}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "uncertain": [
+        {
+          "from": "order",
+          "to": "customer",
+          "kind": "HTTP",
+          "label": "GET /customer/{id}",
+          "evidence": [
+            {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/clients/CustomerClient.java", "line": 107, "snippet": "return restTemplate.getForObject(customerURL() + customerId,"}
+          ],
+          "nested": [
+            {
+              "from": "customer",
+              "to": "customer",
+              "kind": "DATABASE",
+              "note": "odczyt klienta (Spring Data REST)",
+              "evidence": [
+                {"file": "microservice-demo/microservice-demo-customer/src/main/java/com/ewolff/microservice/customer/CustomerRepository.java", "line": 9, "snippet": "@RepositoryRestResource(collectionResourceRel = \"customer\", path = \"customer\")"}
+              ]
+            }
+          ]
+        },
+        {
+          "from": "order",
+          "to": "catalog",
+          "kind": "HTTP",
+          "label": "GET /catalog/{id}",
+          "evidence": [
+            {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/clients/CatalogClient.java", "line": 112, "snippet": "return restTemplate.getForObject(catalogURL() + itemId, Item.class);"}
+          ],
+          "nested": [
+            {
+              "from": "catalog",
+              "to": "catalog",
+              "kind": "DATABASE",
+              "note": "odczyt produktu (Spring Data REST)",
+              "evidence": [
+                {"file": "microservice-demo/microservice-demo-catalog/src/main/java/com/ewolff/microservice/catalog/ItemRepository.java", "line": 9, "snippet": "@RepositoryRestResource(collectionResourceRel = \"catalog\", path = \"catalog\")"}
+              ]
+            }
+          ]
+        }
+      ],
+      "outside": [
+        {
+          "serviceId": "order",
+          "label": "GET /customer/{id}",
+          "startedBy": "E1",
+          "evidence": {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/clients/CustomerClient.java", "line": 61, "snippet": "ResponseEntity<String> entity = restTemplate.getForEntity("}
+        }
+      ]
+    },
+    {
+      "id": "E4",
+      "name": "Podgląd zamówienia",
+      "start": {
+        "serviceId": "order",
+        "kind": "HTTP",
+        "method": "GET",
+        "path": "/{id}",
+        "externalPath": "/order/{id}",
+        "evidence": {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 64, "snippet": "@RequestMapping(value = \"/{id}\", method = RequestMethod.GET)"}
+      },
+      "steps": [
+        {
+          "from": "uzytkownik",
+          "to": "zuul",
+          "kind": "HTTP",
+          "label": "GET /order/{id}",
+          "evidence": [{"file": "docker/docker-compose.yml", "line": 23, "snippet": "- \"8080:8080\""}],
+          "nested": [
+            {
+              "from": "zuul",
+              "to": "order",
+              "kind": "HTTP",
+              "label": "GET /{id}",
+              "evidence": [
+                {"file": "microservice-demo/microservice-demo-zuul-server/src/main/java/com/ewolff/microservice/zuulserver/ZuulApplication.java", "line": 8, "snippet": "@EnableZuulProxy"},
+                {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 64, "snippet": "@RequestMapping(value = \"/{id}\", method = RequestMethod.GET)"}
+              ],
+              "nested": [
+                {
+                  "from": "order",
+                  "to": "catalog",
+                  "kind": "HTTP",
+                  "label": "GET /catalog/",
+                  "note": "lista produktów (@ModelAttribute)",
+                  "anyOrder": "modelAttribute",
+                  "evidence": [
+                    {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/clients/CatalogClient.java", "line": 86, "snippet": "PagedModel<Item> pagedResources = restTemplate.getForObject("},
+                    {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 40, "snippet": "return catalogClient.findAll();"}
+                  ],
+                  "nested": [
+                    {
+                      "from": "catalog",
+                      "to": "catalog",
+                      "kind": "DATABASE",
+                      "note": "odczyt produktów (Spring Data REST)",
+                      "evidence": [
+                        {"file": "microservice-demo/microservice-demo-catalog/src/main/java/com/ewolff/microservice/catalog/ItemRepository.java", "line": 9, "snippet": "@RepositoryRestResource(collectionResourceRel = \"catalog\", path = \"catalog\")"}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "from": "order",
+                  "to": "customer",
+                  "kind": "HTTP",
+                  "label": "GET /customer/",
+                  "note": "lista klientów (@ModelAttribute)",
+                  "anyOrder": "modelAttribute",
+                  "evidence": [
+                    {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/clients/CustomerClient.java", "line": 88, "snippet": ".getForObject(customerURL(),"},
+                    {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 45, "snippet": "return customerClient.findAll();"}
+                  ],
+                  "nested": [
+                    {
+                      "from": "customer",
+                      "to": "customer",
+                      "kind": "DATABASE",
+                      "note": "odczyt klientów (Spring Data REST)",
+                      "evidence": [
+                        {"file": "microservice-demo/microservice-demo-customer/src/main/java/com/ewolff/microservice/customer/CustomerRepository.java", "line": 9, "snippet": "@RepositoryRestResource(collectionResourceRel = \"customer\", path = \"customer\")"}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "from": "order",
+                  "to": "order",
+                  "kind": "DATABASE",
+                  "note": "odczyt zamówienia",
+                  "evidence": [
+                    {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 66, "snippet": "return new ModelAndView(\"order\", \"order\", orderRepository.findById(id).get());"}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "uncertain": [
+        {
+          "from": "order",
+          "to": "customer",
+          "kind": "HTTP",
+          "label": "GET /customer/{id}",
+          "evidence": [
+            {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/clients/CustomerClient.java", "line": 107, "snippet": "return restTemplate.getForObject(customerURL() + customerId,"}
+          ],
+          "nested": [
+            {
+              "from": "customer",
+              "to": "customer",
+              "kind": "DATABASE",
+              "note": "odczyt klienta (Spring Data REST)",
+              "evidence": [
+                {"file": "microservice-demo/microservice-demo-customer/src/main/java/com/ewolff/microservice/customer/CustomerRepository.java", "line": 9, "snippet": "@RepositoryRestResource(collectionResourceRel = \"customer\", path = \"customer\")"}
+              ]
+            }
+          ]
+        },
+        {
+          "from": "order",
+          "to": "catalog",
+          "kind": "HTTP",
+          "label": "GET /catalog/{id}",
+          "evidence": [
+            {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/clients/CatalogClient.java", "line": 112, "snippet": "return restTemplate.getForObject(catalogURL() + itemId, Item.class);"}
+          ],
+          "nested": [
+            {
+              "from": "catalog",
+              "to": "catalog",
+              "kind": "DATABASE",
+              "note": "odczyt produktu (Spring Data REST)",
+              "evidence": [
+                {"file": "microservice-demo/microservice-demo-catalog/src/main/java/com/ewolff/microservice/catalog/ItemRepository.java", "line": 9, "snippet": "@RepositoryRestResource(collectionResourceRel = \"catalog\", path = \"catalog\")"}
+              ]
+            }
+          ]
+        }
+      ],
+      "outside": [
+        {
+          "serviceId": "order",
+          "label": "GET /customer/{id}",
+          "startedBy": "E1",
+          "evidence": {"file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/clients/CustomerClient.java", "line": 61, "snippet": "ResponseEntity<String> entity = restTemplate.getForEntity("}
+        }
+      ]
+    }
+  ]
+}

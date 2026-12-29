@@ -1,0 +1,444 @@
+{
+  "system": "spring-petclinic/spring-petclinic-microservices @ 0c39b29a45925503fabdffa810e25ca330b21f17",
+  "flows": [
+    {
+      "id": "P1",
+      "name": "Czat",
+      "start": {
+        "serviceId": "genai-service",
+        "kind": "HTTP",
+        "method": "POST",
+        "path": "/chatclient",
+        "externalPath": "/api/genai/chatclient",
+        "evidence": {"file": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/PetclinicChatClient.java", "line": 57, "snippet": "@PostMapping(\"/chatclient\")"}
+      },
+      "steps": [
+        {
+          "from": "uzytkownik",
+          "to": "api-gateway",
+          "kind": "HTTP",
+          "label": "POST /api/genai/chatclient",
+          "evidence": [{"file": "docker-compose.yml", "line": 115, "snippet": "- 8080:8080"}],
+          "nested": [
+            {
+              "from": "api-gateway",
+              "to": "genai-service",
+              "kind": "HTTP",
+              "label": "POST /chatclient",
+              "evidence": [
+                {"file": "spring-petclinic-api-gateway/src/main/resources/application.yml", "line": 42, "snippet": "uri: lb://genai-service"},
+                {"file": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/PetclinicChatClient.java", "line": 57, "snippet": "@PostMapping(\"/chatclient\")"}
+              ],
+              "nested": [
+                {
+                  "from": "genai-service",
+                  "to": "genai-service",
+                  "kind": "INTERNAL",
+                  "note": "pytanie do modelu językowego, z pamięcią rozmowy i narzędziami",
+                  "evidence": [
+                    {"file": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/PetclinicChatClient.java", "line": 62, "snippet": "return this.chatClient"}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "uncertain": [
+        {
+          "from": "genai-service",
+          "to": "customers-service",
+          "kind": "HTTP",
+          "label": "GET /owners",
+          "note": "narzędzie listOwners",
+          "conditional": true,
+          "evidence": [
+            {"file": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/AIDataProvider.java", "line": 43, "snippet": ".uri(CUSTOMERS_SERVICE_URL + \"/owners\")"}
+          ],
+          "nested": [
+            {
+              "from": "customers-service",
+              "to": "customers-service",
+              "kind": "DATABASE",
+              "note": "odczyt właścicieli",
+              "evidence": [
+                {"file": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/OwnerResource.java", "line": 77, "snippet": "return ownerRepository.findAll();"}
+              ]
+            }
+          ]
+        },
+        {
+          "from": "genai-service",
+          "to": "customers-service",
+          "kind": "HTTP",
+          "label": "POST /owners",
+          "note": "narzędzie addOwnerToPetclinic",
+          "conditional": true,
+          "evidence": [
+            {"file": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/AIDataProvider.java", "line": 80, "snippet": ".uri(CUSTOMERS_SERVICE_URL + \"/owners\")"}
+          ],
+          "nested": [
+            {
+              "from": "customers-service",
+              "to": "customers-service",
+              "kind": "DATABASE",
+              "note": "zapis właściciela",
+              "evidence": [
+                {"file": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/OwnerResource.java", "line": 61, "snippet": "return ownerRepository.save(owner);"}
+              ]
+            }
+          ]
+        },
+        {
+          "from": "genai-service",
+          "to": "customers-service",
+          "kind": "HTTP",
+          "label": "POST /owners/{ownerId}/pets",
+          "note": "narzędzie addPetToOwner",
+          "conditional": true,
+          "evidence": [
+            {"file": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/AIDataProvider.java", "line": 71, "snippet": ".uri(CUSTOMERS_SERVICE_URL + \"/owners/{ownerId}/pets\", ownerId)"}
+          ],
+          "nested": [
+            {
+              "from": "customers-service",
+              "to": "customers-service",
+              "kind": "DATABASE",
+              "note": "odczyt właściciela",
+              "evidence": [
+                {"file": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/application/RegisterPet.java", "line": 28, "snippet": "Owner owner = owners.findById(ownerId)"}
+              ]
+            },
+            {
+              "from": "customers-service",
+              "to": "customers-service",
+              "kind": "DATABASE",
+              "note": "odczyt rodzaju zwierzęcia",
+              "evidence": [
+                {"file": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/application/RegisterPet.java", "line": 30, "snippet": "PetType type = pets.findPetTypeById(request.typeId())"}
+              ]
+            },
+            {
+              "from": "customers-service",
+              "to": "customers-service",
+              "kind": "DATABASE",
+              "note": "zapis zwierzęcia",
+              "evidence": [
+                {"file": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/application/RegisterPet.java", "line": 35, "snippet": "return pets.save(pet);"}
+              ]
+            }
+          ]
+        }
+      ],
+      "outside": [
+        {
+          "serviceId": "genai-service",
+          "label": "GET /vets",
+          "startedBy": "P5",
+          "evidence": {"file": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/VectorStoreController.java", "line": 71, "snippet": ".uri(vetsHostname + \"vets\")"}
+        },
+        {
+          "serviceId": "api-gateway",
+          "label": "GET /owners/{ownerId}",
+          "startedBy": "P2",
+          "evidence": {"file": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/application/CustomersServiceClient.java", "line": 37, "snippet": ".uri(\"http://customers-service/owners/{ownerId}\", ownerId)"}
+        },
+        {
+          "serviceId": "api-gateway",
+          "label": "GET /pets/visits?petId={petId}",
+          "startedBy": "P2",
+          "evidence": {"file": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/application/VisitsServiceClient.java", "line": 45, "snippet": ".uri(hostname + \"pets/visits?petId={petId}\", joinIds(petIds))"}
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "name": "Szczegóły właściciela",
+      "start": {
+        "serviceId": "api-gateway",
+        "kind": "HTTP",
+        "method": "GET",
+        "path": "/api/gateway/owners/{ownerId}",
+        "externalPath": "/api/gateway/owners/{ownerId}",
+        "evidence": {"file": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/boundary/web/ApiGatewayController.java", "line": 54, "snippet": "@GetMapping(value = \"owners/{ownerId}\")"}
+      },
+      "steps": [
+        {
+          "from": "uzytkownik",
+          "to": "api-gateway",
+          "kind": "HTTP",
+          "label": "GET /api/gateway/owners/{ownerId}",
+          "evidence": [
+            {"file": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/boundary/web/ApiGatewayController.java", "line": 54, "snippet": "@GetMapping(value = \"owners/{ownerId}\")"}
+          ],
+          "nested": [
+            {
+              "from": "api-gateway",
+              "to": "customers-service",
+              "kind": "HTTP",
+              "label": "GET /owners/{ownerId}",
+              "evidence": [
+                {"file": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/application/CustomersServiceClient.java", "line": 37, "snippet": ".uri(\"http://customers-service/owners/{ownerId}\", ownerId)"}
+              ],
+              "nested": [
+                {
+                  "from": "customers-service",
+                  "to": "customers-service",
+                  "kind": "DATABASE",
+                  "note": "odczyt właściciela",
+                  "evidence": [
+                    {"file": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/OwnerResource.java", "line": 69, "snippet": "return ownerRepository.findById(ownerId);"}
+                  ]
+                }
+              ]
+            },
+            {
+              "from": "api-gateway",
+              "to": "visits-service",
+              "kind": "HTTP",
+              "label": "GET /pets/visits?petId={petId}",
+              "evidence": [
+                {"file": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/application/VisitsServiceClient.java", "line": 45, "snippet": ".uri(hostname + \"pets/visits?petId={petId}\", joinIds(petIds))"}
+              ],
+              "nested": [
+                {
+                  "from": "visits-service",
+                  "to": "visits-service",
+                  "kind": "DATABASE",
+                  "note": "odczyt wizyt",
+                  "evidence": [
+                    {"file": "spring-petclinic-visits-service/src/main/java/org/springframework/samples/petclinic/visits/web/VisitResource.java", "line": 74, "snippet": "final List<Visit> byPetIdIn = visitRepository.findByPetIdIn(petIds);"}
+                  ]
+                }
+              ]
+            },
+            {
+              "from": "api-gateway",
+              "to": "api-gateway",
+              "kind": "INTERNAL",
+              "note": "dołączenie wizyt do zwierząt; przy awarii visits-service pusta lista",
+              "checked": false,
+              "evidence": [
+                {"file": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/boundary/web/ApiGatewayController.java", "line": 61, "snippet": "return cb.run(it, throwable -> emptyVisitsForPets());"},
+                {"file": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/boundary/web/ApiGatewayController.java", "line": 63, "snippet": ".map(addVisitsToOwner(owner))"}
+              ]
+            }
+          ]
+        }
+      ],
+      "uncertain": [],
+      "outside": []
+    },
+    {
+      "id": "P3",
+      "name": "Dodanie wizyty",
+      "start": {
+        "serviceId": "visits-service",
+        "kind": "HTTP",
+        "method": "POST",
+        "path": "/owners/*/pets/{petId}/visits",
+        "externalPath": "/api/visit/owners/{ownerId}/pets/{petId}/visits",
+        "evidence": {"file": "spring-petclinic-visits-service/src/main/java/org/springframework/samples/petclinic/visits/web/VisitResource.java", "line": 56, "snippet": "@PostMapping(\"owners/*/pets/{petId}/visits\")"}
+      },
+      "steps": [
+        {
+          "from": "uzytkownik",
+          "to": "api-gateway",
+          "kind": "HTTP",
+          "label": "POST /api/visit/owners/{ownerId}/pets/{petId}/visits",
+          "evidence": [{"file": "docker-compose.yml", "line": 115, "snippet": "- 8080:8080"}],
+          "nested": [
+            {
+              "from": "api-gateway",
+              "to": "visits-service",
+              "kind": "HTTP",
+              "label": "POST /owners/*/pets/{petId}/visits",
+              "evidence": [
+                {"file": "spring-petclinic-api-gateway/src/main/resources/application.yml", "line": 30, "snippet": "uri: lb://visits-service"},
+                {"file": "spring-petclinic-visits-service/src/main/java/org/springframework/samples/petclinic/visits/web/VisitResource.java", "line": 56, "snippet": "@PostMapping(\"owners/*/pets/{petId}/visits\")"}
+              ],
+              "nested": [
+                {
+                  "from": "visits-service",
+                  "to": "visits-service",
+                  "kind": "DATABASE",
+                  "note": "zapis wizyty",
+                  "evidence": [
+                    {"file": "spring-petclinic-visits-service/src/main/java/org/springframework/samples/petclinic/visits/web/VisitResource.java", "line": 64, "snippet": "return visitRepository.save(visit);"}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "uncertain": [],
+      "outside": [
+        {
+          "serviceId": "api-gateway",
+          "label": "GET /owners/{ownerId}",
+          "startedBy": "P2",
+          "evidence": {"file": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/application/CustomersServiceClient.java", "line": 37, "snippet": ".uri(\"http://customers-service/owners/{ownerId}\", ownerId)"}
+        },
+        {
+          "serviceId": "api-gateway",
+          "label": "GET /pets/visits?petId={petId}",
+          "startedBy": "P2",
+          "evidence": {"file": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/application/VisitsServiceClient.java", "line": 45, "snippet": ".uri(hostname + \"pets/visits?petId={petId}\", joinIds(petIds))"}
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "name": "Dodanie zwierzęcia",
+      "start": {
+        "serviceId": "customers-service",
+        "kind": "HTTP",
+        "method": "POST",
+        "path": "/owners/{ownerId}/pets",
+        "externalPath": "/api/customer/owners/{ownerId}/pets",
+        "evidence": {"file": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/PetResource.java", "line": 59, "snippet": "@PostMapping(\"/owners/{ownerId}/pets\")"}
+      },
+      "steps": [
+        {
+          "from": "uzytkownik",
+          "to": "api-gateway",
+          "kind": "HTTP",
+          "label": "POST /api/customer/owners/{ownerId}/pets",
+          "evidence": [{"file": "docker-compose.yml", "line": 115, "snippet": "- 8080:8080"}],
+          "nested": [
+            {
+              "from": "api-gateway",
+              "to": "customers-service",
+              "kind": "HTTP",
+              "label": "POST /owners/{ownerId}/pets",
+              "evidence": [
+                {"file": "spring-petclinic-api-gateway/src/main/resources/application.yml", "line": 36, "snippet": "uri: lb://customers-service"},
+                {"file": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/PetResource.java", "line": 59, "snippet": "@PostMapping(\"/owners/{ownerId}/pets\")"}
+              ],
+              "nested": [
+                {
+                  "from": "customers-service",
+                  "to": "customers-service",
+                  "kind": "DATABASE",
+                  "note": "odczyt właściciela",
+                  "evidence": [
+                    {"file": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/application/RegisterPet.java", "line": 28, "snippet": "Owner owner = owners.findById(ownerId)"}
+                  ]
+                },
+                {
+                  "from": "customers-service",
+                  "to": "customers-service",
+                  "kind": "DATABASE",
+                  "note": "odczyt rodzaju zwierzęcia",
+                  "evidence": [
+                    {"file": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/application/RegisterPet.java", "line": 30, "snippet": "PetType type = pets.findPetTypeById(request.typeId())"}
+                  ]
+                },
+                {
+                  "from": "customers-service",
+                  "to": "customers-service",
+                  "kind": "DATABASE",
+                  "note": "zapis zwierzęcia",
+                  "evidence": [
+                    {"file": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/application/RegisterPet.java", "line": 35, "snippet": "return pets.save(pet);"}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "uncertain": [],
+      "outside": [
+        {
+          "serviceId": "api-gateway",
+          "label": "GET /owners/{ownerId}",
+          "startedBy": "P2",
+          "evidence": {"file": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/application/CustomersServiceClient.java", "line": 37, "snippet": ".uri(\"http://customers-service/owners/{ownerId}\", ownerId)"}
+        },
+        {
+          "serviceId": "api-gateway",
+          "label": "GET /pets/visits?petId={petId}",
+          "startedBy": "P2",
+          "evidence": {"file": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/application/VisitsServiceClient.java", "line": 45, "snippet": ".uri(hostname + \"pets/visits?petId={petId}\", joinIds(petIds))"}
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "name": "Wczytanie weterynarzy do bazy wektorowej",
+      "start": {
+        "serviceId": "genai-service",
+        "kind": "STARTUP",
+        "evidence": {"file": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/VectorStoreController.java", "line": 52, "snippet": "public void loadVetDataToVectorStoreOnStartup(ApplicationStartedEvent event) throws IOException {"}
+      },
+      "steps": [
+        {
+          "from": "genai-service",
+          "to": "genai-service",
+          "kind": "INTERNAL",
+          "note": "start; jeśli jest vectorstore.json, wczytuje plik i kończy",
+          "checked": false,
+          "evidence": [
+            {"file": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/VectorStoreController.java", "line": 52, "snippet": "public void loadVetDataToVectorStoreOnStartup(ApplicationStartedEvent event) throws IOException {"},
+            {"file": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/VectorStoreController.java", "line": 56, "snippet": "if (resource.exists()) {"}
+          ]
+        },
+        {
+          "from": "genai-service",
+          "to": "vets-service",
+          "kind": "HTTP",
+          "label": "GET /vets",
+          "note": "tylko gdy pliku vectorstore.json brak",
+          "conditional": true,
+          "evidence": [
+            {"file": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/VectorStoreController.java", "line": 71, "snippet": ".uri(vetsHostname + \"vets\")"}
+          ],
+          "nested": [
+            {
+              "from": "vets-service",
+              "to": "vets-service",
+              "kind": "DATABASE",
+              "note": "odczyt weterynarzy",
+              "evidence": [
+                {"file": "spring-petclinic-vets-service/src/main/java/org/springframework/samples/petclinic/vets/web/VetResource.java", "line": 47, "snippet": "return vetRepository.findAll();"}
+              ]
+            }
+          ]
+        },
+        {
+          "from": "genai-service",
+          "to": "genai-service",
+          "kind": "INTERNAL",
+          "note": "zapis do bazy wektorowej w pamięci",
+          "checked": false,
+          "evidence": [
+            {"file": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/VectorStoreController.java", "line": 81, "snippet": "this.vectorStore.add(documents);"}
+          ]
+        }
+      ],
+      "uncertain": [],
+      "outside": [
+        {
+          "serviceId": "genai-service",
+          "label": "GET /owners",
+          "startedBy": "P1",
+          "evidence": {"file": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/AIDataProvider.java", "line": 43, "snippet": ".uri(CUSTOMERS_SERVICE_URL + \"/owners\")"}
+        },
+        {
+          "serviceId": "genai-service",
+          "label": "POST /owners",
+          "startedBy": "P1",
+          "evidence": {"file": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/AIDataProvider.java", "line": 80, "snippet": ".uri(CUSTOMERS_SERVICE_URL + \"/owners\")"}
+        },
+        {
+          "serviceId": "genai-service",
+          "label": "POST /owners/{ownerId}/pets",
+          "startedBy": "P1",
+          "evidence": {"file": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/AIDataProvider.java", "line": 71, "snippet": ".uri(CUSTOMERS_SERVICE_URL + \"/owners/{ownerId}/pets\", ownerId)"}
+        }
+      ]
+    }
+  ]
+}

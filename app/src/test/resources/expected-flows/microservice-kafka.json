@@ -1,0 +1,334 @@
+{
+  "system": "ewolff/microservice-kafka @ 6fd9cc6aba3109f0e9c031ce4555b1a144b7a0d0",
+  "flows": [
+    {
+      "id": "K1",
+      "name": "Złożenie zamówienia",
+      "start": {
+        "serviceId": "order",
+        "kind": "HTTP",
+        "method": "POST",
+        "path": "/",
+        "externalPath": "/order",
+        "evidence": {"file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 66, "snippet": "@RequestMapping(value = \"/\", method = RequestMethod.POST)"}
+      },
+      "steps": [
+        {
+          "from": "uzytkownik",
+          "to": "apache",
+          "kind": "HTTP",
+          "label": "POST /order",
+          "evidence": [{"file": "docker/docker-compose.yml", "line": 21, "snippet": "- \"8080:80\""}],
+          "nested": [
+            {
+              "from": "apache",
+              "to": "order",
+              "kind": "HTTP",
+              "label": "POST /",
+              "evidence": [
+                {"file": "docker/apache/000-default.conf", "line": 14, "snippet": "ProxyPass        /order http://order:8080/"},
+                {"file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 66, "snippet": "@RequestMapping(value = \"/\", method = RequestMethod.POST)"}
+              ],
+              "nested": [
+                {
+                  "from": "order",
+                  "to": "postgres",
+                  "kind": "DATABASE",
+                  "note": "odczyt produktów (@ModelAttribute)",
+                  "anyOrder": "modelAttribute",
+                  "evidence": [
+                    {"file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 37, "snippet": "return itemRepository.findAll();"}
+                  ]
+                },
+                {
+                  "from": "order",
+                  "to": "postgres",
+                  "kind": "DATABASE",
+                  "note": "odczyt klientów (@ModelAttribute)",
+                  "anyOrder": "modelAttribute",
+                  "evidence": [
+                    {"file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 42, "snippet": "return customerRepository.findAll();"}
+                  ]
+                },
+                {
+                  "from": "order",
+                  "to": "order",
+                  "kind": "INTERNAL",
+                  "note": "sprawdzenie, czy zamówienie ma pozycje",
+                  "evidence": [
+                    {"file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderService.java", "line": 24, "snippet": "if (order.getNumberOfLines() == 0) {"}
+                  ]
+                },
+                {
+                  "from": "order",
+                  "to": "postgres",
+                  "kind": "DATABASE",
+                  "note": "zapis zamówienia",
+                  "evidence": [
+                    {"file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderService.java", "line": 28, "snippet": "Order result = orderRepository.save(order);"}
+                  ]
+                },
+                {
+                  "from": "order",
+                  "to": "kafka",
+                  "kind": "PUBLISH",
+                  "label": "order",
+                  "evidence": [
+                    {"file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderService.java", "line": 34, "snippet": "kafkaTemplate.send(\"order\", order.getId() + \"created\", order);"}
+                  ],
+                  "nested": [
+                    {
+                      "from": "kafka",
+                      "to": "shipping",
+                      "kind": "CONSUME",
+                      "label": "order",
+                      "anyOrder": "odbiorcy",
+                      "evidence": [
+                        {"file": "microservice-kafka/microservice-kafka-shipping/src/main/java/com/ewolff/microservice/shipping/events/OrderKafkaListener.java", "line": 24, "snippet": "@KafkaListener(topics = \"order\")"}
+                      ],
+                      "nested": [
+                        {
+                          "from": "shipping",
+                          "to": "postgres",
+                          "kind": "DATABASE",
+                          "note": "sprawdzenie, czy wysyłka istnieje",
+                          "evidence": [
+                            {"file": "microservice-kafka/microservice-kafka-shipping/src/main/java/com/ewolff/microservice/shipping/ShipmentService.java", "line": 24, "snippet": "if (shipmentRepository.existsById(shipment.getId())) {"}
+                          ]
+                        },
+                        {
+                          "from": "shipping",
+                          "to": "postgres",
+                          "kind": "DATABASE",
+                          "note": "zapis wysyłki, jeśli nie istnieje",
+                          "conditional": true,
+                          "evidence": [
+                            {"file": "microservice-kafka/microservice-kafka-shipping/src/main/java/com/ewolff/microservice/shipping/ShipmentService.java", "line": 27, "snippet": "shipmentRepository.save(shipment);"}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "from": "kafka",
+                      "to": "invoicing",
+                      "kind": "CONSUME",
+                      "label": "order",
+                      "anyOrder": "odbiorcy",
+                      "evidence": [
+                        {"file": "microservice-kafka/microservice-kafka-invoicing/src/main/java/com/ewolff/microservice/invoicing/events/OrderKafkaListener.java", "line": 24, "snippet": "@KafkaListener(topics = \"order\")"}
+                      ],
+                      "nested": [
+                        {
+                          "from": "invoicing",
+                          "to": "postgres",
+                          "kind": "DATABASE",
+                          "note": "sprawdzenie, czy faktura istnieje",
+                          "evidence": [
+                            {"file": "microservice-kafka/microservice-kafka-invoicing/src/main/java/com/ewolff/microservice/invoicing/InvoiceService.java", "line": 24, "snippet": "if (invoiceRepository.existsById(invoice.getId())) {"}
+                          ]
+                        },
+                        {
+                          "from": "invoicing",
+                          "to": "postgres",
+                          "kind": "DATABASE",
+                          "note": "zapis faktury, jeśli nie istnieje",
+                          "conditional": true,
+                          "evidence": [
+                            {"file": "microservice-kafka/microservice-kafka-invoicing/src/main/java/com/ewolff/microservice/invoicing/InvoiceService.java", "line": 27, "snippet": "invoiceRepository.save(invoice);"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "uncertain": [
+        {
+          "from": "order",
+          "to": "postgres",
+          "kind": "DATABASE",
+          "note": "zamiana id klienta z formularza na obiekt",
+          "evidence": [
+            {"file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/customer/CustomerFormatter.java", "line": 27, "snippet": "return customerRepository.findById(Long.parseLong(text)).get();"}
+          ]
+        },
+        {
+          "from": "order",
+          "to": "postgres",
+          "kind": "DATABASE",
+          "note": "zamiana id produktu z formularza na obiekt",
+          "evidence": [
+            {"file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/item/ItemFormatter.java", "line": 27, "snippet": "return itemRepository.findById(Long.parseLong(text)).get();"}
+          ]
+        },
+        {
+          "from": "order",
+          "to": "postgres",
+          "kind": "DATABASE",
+          "note": "getPrice, metoda nieużywana",
+          "evidence": [
+            {"file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderService.java", "line": 38, "snippet": "return orderRepository.findById(orderId).get().totalPrice();"}
+          ]
+        }
+      ],
+      "outside": []
+    },
+    {
+      "id": "K2",
+      "name": "Podgląd faktury",
+      "start": {
+        "serviceId": "invoicing",
+        "kind": "HTTP",
+        "method": "GET",
+        "path": "/{id}",
+        "externalPath": "/invoicing/{id}",
+        "evidence": {"file": "microservice-kafka/microservice-kafka-invoicing/src/main/java/com/ewolff/microservice/invoicing/web/InvoiceController.java", "line": 23, "snippet": "@RequestMapping(value = \"/{id}\", method = RequestMethod.GET, produces = MediaType.TEXT_HTML_VALUE)"}
+      },
+      "steps": [
+        {
+          "from": "uzytkownik",
+          "to": "apache",
+          "kind": "HTTP",
+          "label": "GET /invoicing/{id}",
+          "evidence": [{"file": "docker/docker-compose.yml", "line": 21, "snippet": "- \"8080:80\""}],
+          "nested": [
+            {
+              "from": "apache",
+              "to": "invoicing",
+              "kind": "HTTP",
+              "label": "GET /{id}",
+              "evidence": [
+                {"file": "docker/apache/000-default.conf", "line": 20, "snippet": "ProxyPass        /invoicing http://invoicing:8080/"},
+                {"file": "microservice-kafka/microservice-kafka-invoicing/src/main/java/com/ewolff/microservice/invoicing/web/InvoiceController.java", "line": 23, "snippet": "@RequestMapping(value = \"/{id}\", method = RequestMethod.GET, produces = MediaType.TEXT_HTML_VALUE)"}
+              ],
+              "nested": [
+                {
+                  "from": "invoicing",
+                  "to": "postgres",
+                  "kind": "DATABASE",
+                  "note": "odczyt faktury",
+                  "evidence": [
+                    {"file": "microservice-kafka/microservice-kafka-invoicing/src/main/java/com/ewolff/microservice/invoicing/web/InvoiceController.java", "line": 25, "snippet": "return new ModelAndView(\"invoice\", \"invoice\", invoiceRepository.findById(id).get());"}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "uncertain": [],
+      "outside": [
+        {
+          "serviceId": "invoicing",
+          "label": "order",
+          "evidence": {"file": "microservice-kafka/microservice-kafka-invoicing/src/main/java/com/ewolff/microservice/invoicing/events/OrderKafkaListener.java", "line": 24, "snippet": "@KafkaListener(topics = \"order\")"}
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "name": "Usunięcie zamówienia",
+      "start": {
+        "serviceId": "order",
+        "kind": "HTTP",
+        "method": "DELETE",
+        "path": "/{id}",
+        "externalPath": "/order/{id}",
+        "evidence": {"file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 72, "snippet": "@RequestMapping(value = \"/{id}\", method = RequestMethod.DELETE)"}
+      },
+      "steps": [
+        {
+          "from": "uzytkownik",
+          "to": "apache",
+          "kind": "HTTP",
+          "label": "DELETE /order/{id}",
+          "evidence": [{"file": "docker/docker-compose.yml", "line": 21, "snippet": "- \"8080:80\""}],
+          "nested": [
+            {
+              "from": "apache",
+              "to": "order",
+              "kind": "HTTP",
+              "label": "DELETE /{id}",
+              "evidence": [
+                {"file": "docker/apache/000-default.conf", "line": 14, "snippet": "ProxyPass        /order http://order:8080/"},
+                {"file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 72, "snippet": "@RequestMapping(value = \"/{id}\", method = RequestMethod.DELETE)"}
+              ],
+              "nested": [
+                {
+                  "from": "order",
+                  "to": "postgres",
+                  "kind": "DATABASE",
+                  "note": "odczyt produktów (@ModelAttribute)",
+                  "anyOrder": "modelAttribute",
+                  "evidence": [
+                    {"file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 37, "snippet": "return itemRepository.findAll();"}
+                  ]
+                },
+                {
+                  "from": "order",
+                  "to": "postgres",
+                  "kind": "DATABASE",
+                  "note": "odczyt klientów (@ModelAttribute)",
+                  "anyOrder": "modelAttribute",
+                  "evidence": [
+                    {"file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 42, "snippet": "return customerRepository.findAll();"}
+                  ]
+                },
+                {
+                  "from": "order",
+                  "to": "postgres",
+                  "kind": "DATABASE",
+                  "note": "usunięcie zamówienia",
+                  "evidence": [
+                    {"file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java", "line": 74, "snippet": "orderRepository.deleteById(id);"}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "uncertain": [
+        {
+          "from": "order",
+          "to": "postgres",
+          "kind": "DATABASE",
+          "note": "zamiana id klienta z formularza na obiekt",
+          "evidence": [
+            {"file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/customer/CustomerFormatter.java", "line": 27, "snippet": "return customerRepository.findById(Long.parseLong(text)).get();"}
+          ]
+        },
+        {
+          "from": "order",
+          "to": "postgres",
+          "kind": "DATABASE",
+          "note": "zamiana id produktu z formularza na obiekt",
+          "evidence": [
+            {"file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/item/ItemFormatter.java", "line": 27, "snippet": "return itemRepository.findById(Long.parseLong(text)).get();"}
+          ]
+        },
+        {
+          "from": "order",
+          "to": "postgres",
+          "kind": "DATABASE",
+          "note": "getPrice, metoda nieużywana",
+          "evidence": [
+            {"file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderService.java", "line": 38, "snippet": "return orderRepository.findById(orderId).get().totalPrice();"}
+          ]
+        }
+      ],
+      "outside": [
+        {
+          "serviceId": "order",
+          "label": "order",
+          "startedBy": "K1",
+          "evidence": {"file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderService.java", "line": 34, "snippet": "kafkaTemplate.send(\"order\", order.getId() + \"created\", order);"}
+        }
+      ]
+    }
+  ]
+}
