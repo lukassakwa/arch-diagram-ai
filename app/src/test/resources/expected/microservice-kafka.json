@@ -1,0 +1,365 @@
+{
+  "system": "ewolff/microservice-kafka @ 6fd9cc6aba3109f0e9c031ce4555b1a144b7a0d0",
+  "services": [
+    {
+      "serviceId": "order",
+      "responsibility": "Przyjmuje zamowienia, zapisuje je w bazie i publikuje zdarzenie o nowym zamowieniu na Kafce.",
+      "exposes": [
+        {
+          "method": "POST",
+          "path": "/",
+          "evidence": {
+            "file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderController.java",
+            "line": 66,
+            "snippet": "@RequestMapping(value = \"/\", method = RequestMethod.POST)"
+          }
+        }
+      ],
+      "calls": [],
+      "publishes": [
+        {
+          "topic": "order",
+          "payloadType": "Order",
+          "evidence": {
+            "file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderService.java",
+            "line": 34,
+            "snippet": "kafkaTemplate.send(\"order\", order.getId() + \"created\", order);"
+          }
+        }
+      ],
+      "consumes": [],
+      "stores": [
+        {
+          "type": "postgresql",
+          "host": "postgres",
+          "database": "dborder",
+          "evidence": {
+            "file": "microservice-kafka/microservice-kafka-order/src/main/resources/application.properties",
+            "line": 9,
+            "snippet": "spring.datasource.url=jdbc:postgresql://postgres/dborder"
+          }
+        }
+      ],
+      "flows": [
+        {
+          "trigger": "POST /order (przez Apache)",
+          "steps": [
+            {
+              "order": 1,
+              "action": "zapis zamowienia",
+              "target": "postgres",
+              "evidence": {
+                "file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderService.java",
+                "line": 28,
+                "snippet": "Order result = orderRepository.save(order);"
+              }
+            },
+            {
+              "order": 2,
+              "action": "wyslanie na topik order",
+              "target": "kafka",
+              "evidence": {
+                "file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderService.java",
+                "line": 34,
+                "snippet": "kafkaTemplate.send(\"order\", order.getId() + \"created\", order);"
+              }
+            }
+          ]
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "serviceId": "shipping",
+      "responsibility": "Nasluchuje zdarzen o nowych zamowieniach na Kafce i zapisuje przesylki.",
+      "exposes": [
+        {
+          "method": "GET",
+          "path": "/",
+          "evidence": {
+            "file": "microservice-kafka/microservice-kafka-shipping/src/main/java/com/ewolff/microservice/shipping/web/ShippingController.java",
+            "line": 28,
+            "snippet": "@RequestMapping(value = \"/\", method = RequestMethod.GET)"
+          }
+        }
+      ],
+      "calls": [],
+      "publishes": [],
+      "consumes": [
+        {
+          "topic": "order",
+          "payloadType": "Shipment",
+          "evidence": {
+            "file": "microservice-kafka/microservice-kafka-shipping/src/main/java/com/ewolff/microservice/shipping/events/OrderKafkaListener.java",
+            "line": 24,
+            "snippet": "@KafkaListener(topics = \"order\")"
+          }
+        }
+      ],
+      "stores": [
+        {
+          "type": "postgresql",
+          "host": "postgres",
+          "database": "dbshipping",
+          "evidence": {
+            "file": "microservice-kafka/microservice-kafka-shipping/src/main/resources/application.properties",
+            "line": 11,
+            "snippet": "spring.datasource.url=jdbc:postgresql://postgres/dbshipping"
+          }
+        }
+      ],
+      "flows": [
+        {
+          "trigger": "wiadomosc z topiku order",
+          "steps": [
+            {
+              "order": 1,
+              "action": "zapis przesylki, jesli nie istnieje",
+              "target": "postgres",
+              "evidence": {
+                "file": "microservice-kafka/microservice-kafka-shipping/src/main/java/com/ewolff/microservice/shipping/events/OrderKafkaListener.java",
+                "line": 27,
+                "snippet": "shipmentService.ship(shipment);"
+              }
+            }
+          ]
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "serviceId": "invoicing",
+      "responsibility": "Nasluchuje zdarzen o nowych zamowieniach na Kafce i wystawia faktury.",
+      "exposes": [
+        {
+          "method": "GET",
+          "path": "/",
+          "evidence": {
+            "file": "microservice-kafka/microservice-kafka-invoicing/src/main/java/com/ewolff/microservice/invoicing/web/InvoiceController.java",
+            "line": 28,
+            "snippet": "@RequestMapping(value = \"/\", method = RequestMethod.GET)"
+          }
+        }
+      ],
+      "calls": [],
+      "publishes": [],
+      "consumes": [
+        {
+          "topic": "order",
+          "payloadType": "Invoice",
+          "evidence": {
+            "file": "microservice-kafka/microservice-kafka-invoicing/src/main/java/com/ewolff/microservice/invoicing/events/OrderKafkaListener.java",
+            "line": 24,
+            "snippet": "@KafkaListener(topics = \"order\")"
+          }
+        }
+      ],
+      "stores": [
+        {
+          "type": "postgresql",
+          "host": "postgres",
+          "database": "dbinvoicing",
+          "evidence": {
+            "file": "microservice-kafka/microservice-kafka-invoicing/src/main/resources/application.properties",
+            "line": 11,
+            "snippet": "spring.datasource.url=jdbc:postgresql://postgres/dbinvoicing"
+          }
+        }
+      ],
+      "flows": [
+        {
+          "trigger": "wiadomosc z topiku order",
+          "steps": [
+            {
+              "order": 1,
+              "action": "zapis faktury, jesli nie istnieje",
+              "target": "postgres",
+              "evidence": {
+                "file": "microservice-kafka/microservice-kafka-invoicing/src/main/java/com/ewolff/microservice/invoicing/events/OrderKafkaListener.java",
+                "line": 27,
+                "snippet": "invoiceService.generateInvoice(invoice);"
+              }
+            }
+          ]
+        }
+      ],
+      "unresolved": []
+    }
+  ],
+  "infra": [
+    {
+      "id": "uzytkownik",
+      "role": "actor",
+      "technology": "person",
+      "evidence": {
+        "file": "docker/docker-compose.yml",
+        "line": 21,
+        "snippet": "- \"8080:80\""
+      }
+    },
+    {
+      "id": "apache",
+      "role": "reverse-proxy",
+      "technology": "ubuntu:20.04 + apache2 (docker/apache/Dockerfile)",
+      "evidence": {
+        "file": "docker/docker-compose.yml",
+        "line": 15,
+        "snippet": "build: apache"
+      }
+    },
+    {
+      "id": "kafka",
+      "role": "broker",
+      "technology": "wurstmeister/kafka:2.12-2.5.0",
+      "evidence": {
+        "file": "docker/docker-compose.yml",
+        "line": 6,
+        "snippet": "image: wurstmeister/kafka:2.12-2.5.0"
+      }
+    },
+    {
+      "id": "zookeeper",
+      "role": "coordination",
+      "technology": "wurstmeister/zookeeper:3.4.6",
+      "evidence": {
+        "file": "docker/docker-compose.yml",
+        "line": 4,
+        "snippet": "image: wurstmeister/zookeeper:3.4.6"
+      }
+    },
+    {
+      "id": "postgres",
+      "role": "database",
+      "technology": "postgres:12.2 (docker/postgres/Dockerfile)",
+      "evidence": {
+        "file": "docker/docker-compose.yml",
+        "line": 23,
+        "snippet": "build: postgres"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "uzytkownik",
+      "to": "apache",
+      "protocol": "HTTP",
+      "label": "port 8080:80 (docker-compose)",
+      "evidence": {
+        "file": "docker/docker-compose.yml",
+        "line": 21,
+        "snippet": "- \"8080:80\""
+      }
+    },
+    {
+      "from": "apache",
+      "to": "order",
+      "protocol": "HTTP",
+      "label": "trasa /order",
+      "evidence": {
+        "file": "docker/apache/000-default.conf",
+        "line": 14,
+        "snippet": "ProxyPass        /order http://order:8080/"
+      }
+    },
+    {
+      "from": "apache",
+      "to": "shipping",
+      "protocol": "HTTP",
+      "label": "trasa /shipping",
+      "evidence": {
+        "file": "docker/apache/000-default.conf",
+        "line": 17,
+        "snippet": "ProxyPass        /shipping http://shipping:8080/"
+      }
+    },
+    {
+      "from": "apache",
+      "to": "invoicing",
+      "protocol": "HTTP",
+      "label": "trasa /invoicing",
+      "evidence": {
+        "file": "docker/apache/000-default.conf",
+        "line": 20,
+        "snippet": "ProxyPass        /invoicing http://invoicing:8080/"
+      }
+    },
+    {
+      "from": "order",
+      "to": "kafka",
+      "protocol": "Kafka",
+      "label": "topik order",
+      "evidence": {
+        "file": "microservice-kafka/microservice-kafka-order/src/main/java/com/ewolff/microservice/order/logic/OrderService.java",
+        "line": 34,
+        "snippet": "kafkaTemplate.send(\"order\", order.getId() + \"created\", order);"
+      }
+    },
+    {
+      "from": "kafka",
+      "to": "shipping",
+      "protocol": "Kafka",
+      "label": "topik order",
+      "evidence": {
+        "file": "microservice-kafka/microservice-kafka-shipping/src/main/java/com/ewolff/microservice/shipping/events/OrderKafkaListener.java",
+        "line": 24,
+        "snippet": "@KafkaListener(topics = \"order\")"
+      }
+    },
+    {
+      "from": "kafka",
+      "to": "invoicing",
+      "protocol": "Kafka",
+      "label": "topik order",
+      "evidence": {
+        "file": "microservice-kafka/microservice-kafka-invoicing/src/main/java/com/ewolff/microservice/invoicing/events/OrderKafkaListener.java",
+        "line": 24,
+        "snippet": "@KafkaListener(topics = \"order\")"
+      }
+    },
+    {
+      "from": "order",
+      "to": "postgres",
+      "protocol": "JDBC",
+      "label": "baza dborder",
+      "evidence": {
+        "file": "microservice-kafka/microservice-kafka-order/src/main/resources/application.properties",
+        "line": 9,
+        "snippet": "spring.datasource.url=jdbc:postgresql://postgres/dborder"
+      }
+    },
+    {
+      "from": "shipping",
+      "to": "postgres",
+      "protocol": "JDBC",
+      "label": "baza dbshipping",
+      "evidence": {
+        "file": "microservice-kafka/microservice-kafka-shipping/src/main/resources/application.properties",
+        "line": 11,
+        "snippet": "spring.datasource.url=jdbc:postgresql://postgres/dbshipping"
+      }
+    },
+    {
+      "from": "invoicing",
+      "to": "postgres",
+      "protocol": "JDBC",
+      "label": "baza dbinvoicing",
+      "evidence": {
+        "file": "microservice-kafka/microservice-kafka-invoicing/src/main/resources/application.properties",
+        "line": 11,
+        "snippet": "spring.datasource.url=jdbc:postgresql://postgres/dbinvoicing"
+      }
+    },
+    {
+      "from": "kafka",
+      "to": "zookeeper",
+      "protocol": "TCP",
+      "label": "KAFKA_ZOOKEEPER_CONNECT",
+      "evidence": {
+        "file": "docker/docker-compose.yml",
+        "line": 12,
+        "snippet": "KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181"
+      }
+    }
+  ],
+  "warnings": []
+}

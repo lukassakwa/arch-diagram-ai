@@ -1,0 +1,349 @@
+{
+  "system": "fernandoabcampos/spring-netflix-oss-microservices @ 8668c4dffd9464b5d724f4d1a9547e029ee03d12",
+  "services": [
+    {
+      "serviceId": "config-server",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    },
+    {
+      "serviceId": "discovery-service",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    },
+    {
+      "serviceId": "edge-server",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    },
+    {
+      "serviceId": "card",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    },
+    {
+      "serviceId": "statement",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    },
+    {
+      "serviceId": "card-statement",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    },
+    {
+      "serviceId": "monitor",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    },
+    {
+      "serviceId": "turbine",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    }
+  ],
+  "infra": [
+    {
+      "id": "uzytkownik",
+      "role": "actor",
+      "technology": "person",
+      "evidence": {
+        "file": "docker-compose.yml",
+        "line": 31,
+        "snippet": "- \"8765:8765\""
+      }
+    },
+    {
+      "id": "rabbitmq",
+      "role": "broker",
+      "technology": "rabbitmq",
+      "evidence": {
+        "file": "docker-compose.yml",
+        "line": 81,
+        "snippet": "build: rabbit-mq-server"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "uzytkownik",
+      "to": "edge-server",
+      "protocol": "HTTP",
+      "label": "port 8765:8765",
+      "evidence": {
+        "file": "docker-compose.yml",
+        "line": 31,
+        "snippet": "- \"8765:8765\""
+      }
+    },
+    {
+      "from": "edge-server",
+      "to": "card",
+      "protocol": "HTTP",
+      "label": "trasa Zuula",
+      "evidence": {
+        "file": "edge-server/src/main/java/com/spring/netflix/oss/microservices/EdgeServerApplication.java",
+        "line": 10,
+        "snippet": "@EnableZuulProxy"
+      }
+    },
+    {
+      "from": "edge-server",
+      "to": "statement",
+      "protocol": "HTTP",
+      "label": "trasa Zuula",
+      "evidence": {
+        "file": "edge-server/src/main/java/com/spring/netflix/oss/microservices/EdgeServerApplication.java",
+        "line": 10,
+        "snippet": "@EnableZuulProxy"
+      }
+    },
+    {
+      "from": "edge-server",
+      "to": "card-statement",
+      "protocol": "HTTP",
+      "label": "trasa Zuula",
+      "evidence": {
+        "file": "edge-server/src/main/java/com/spring/netflix/oss/microservices/EdgeServerApplication.java",
+        "line": 10,
+        "snippet": "@EnableZuulProxy"
+      }
+    },
+    {
+      "from": "card-statement",
+      "to": "card",
+      "protocol": "HTTP",
+      "label": "Feign",
+      "evidence": {
+        "file": "card-statement-composite/src/main/java/com/spring/netflix/oss/microservices/service/CardClient.java",
+        "line": 5,
+        "snippet": "@FeignClient(name = \"card-service\")"
+      }
+    },
+    {
+      "from": "card-statement",
+      "to": "statement",
+      "protocol": "HTTP",
+      "label": "Feign",
+      "evidence": {
+        "file": "card-statement-composite/src/main/java/com/spring/netflix/oss/microservices/service/StatementClient.java",
+        "line": 5,
+        "snippet": "@FeignClient(name = \"statement-service\")"
+      }
+    },
+    {
+      "from": "edge-server",
+      "to": "discovery-service",
+      "protocol": "HTTP",
+      "label": "rejestracja",
+      "evidence": {
+        "file": "edge-server/src/main/java/com/spring/netflix/oss/microservices/EdgeServerApplication.java",
+        "line": 9,
+        "snippet": "@EnableDiscoveryClient"
+      }
+    },
+    {
+      "from": "card",
+      "to": "discovery-service",
+      "protocol": "HTTP",
+      "label": "rejestracja",
+      "evidence": {
+        "file": "card-service/src/main/java/com/spring/netflix/oss/microservices/CardServiceApplication.java",
+        "line": 8,
+        "snippet": "@EnableDiscoveryClient"
+      }
+    },
+    {
+      "from": "statement",
+      "to": "discovery-service",
+      "protocol": "HTTP",
+      "label": "rejestracja",
+      "evidence": {
+        "file": "statement-service/src/main/java/com/spring/netflix/oss/microservices/StatementServiceApplication.java",
+        "line": 8,
+        "snippet": "@EnableDiscoveryClient"
+      }
+    },
+    {
+      "from": "card-statement",
+      "to": "discovery-service",
+      "protocol": "HTTP",
+      "label": "rejestracja",
+      "evidence": {
+        "file": "card-statement-composite/src/main/java/com/spring/netflix/oss/microservices/CardStatementCompositeApplication.java",
+        "line": 10,
+        "snippet": "@EnableEurekaClient"
+      }
+    },
+    {
+      "from": "monitor",
+      "to": "discovery-service",
+      "protocol": "HTTP",
+      "label": "rejestracja",
+      "evidence": {
+        "file": "monitor-dashboard/src/main/java/com/spring/netflix/oss/microservices/MonitorDashboardApplication.java",
+        "line": 12,
+        "snippet": "@EnableDiscoveryClient"
+      }
+    },
+    {
+      "from": "turbine",
+      "to": "discovery-service",
+      "protocol": "HTTP",
+      "label": "rejestracja",
+      "evidence": {
+        "file": "turbine/src/main/java/com/spring/netflix/oss/microservices/TurbineApplication.java",
+        "line": 10,
+        "snippet": "@EnableEurekaClient"
+      }
+    },
+    {
+      "from": "discovery-service",
+      "to": "config-server",
+      "protocol": "HTTP",
+      "label": "konfiguracja",
+      "evidence": {
+        "file": "discovery-service/src/main/resources/bootstrap.yml",
+        "line": 12,
+        "snippet": "uri: http://config-server:9090"
+      }
+    },
+    {
+      "from": "edge-server",
+      "to": "config-server",
+      "protocol": "HTTP",
+      "label": "konfiguracja",
+      "evidence": {
+        "file": "edge-server/src/main/resources/bootstrap.yml",
+        "line": 12,
+        "snippet": "uri: http://config-server:9090"
+      }
+    },
+    {
+      "from": "card",
+      "to": "config-server",
+      "protocol": "HTTP",
+      "label": "konfiguracja",
+      "evidence": {
+        "file": "card-service/src/main/resources/bootstrap.yml",
+        "line": 12,
+        "snippet": "uri: http://config-server:9090"
+      }
+    },
+    {
+      "from": "statement",
+      "to": "config-server",
+      "protocol": "HTTP",
+      "label": "konfiguracja",
+      "evidence": {
+        "file": "statement-service/src/main/resources/bootstrap.yml",
+        "line": 12,
+        "snippet": "uri: http://config-server:9090"
+      }
+    },
+    {
+      "from": "card-statement",
+      "to": "config-server",
+      "protocol": "HTTP",
+      "label": "konfiguracja",
+      "evidence": {
+        "file": "card-statement-composite/src/main/resources/bootstrap.yml",
+        "line": 12,
+        "snippet": "uri: http://config-server:9090"
+      }
+    },
+    {
+      "from": "turbine",
+      "to": "config-server",
+      "protocol": "HTTP",
+      "label": "konfiguracja",
+      "evidence": {
+        "file": "turbine/src/main/resources/bootstrap.yml",
+        "line": 12,
+        "snippet": "uri: http://config-server:9090"
+      }
+    },
+    {
+      "from": "card-statement",
+      "to": "rabbitmq",
+      "protocol": "AMQP",
+      "label": "broker",
+      "evidence": {
+        "file": "card-statement-composite/pom.xml",
+        "line": 51,
+        "snippet": "<artifactId>spring-cloud-starter-bus-amqp</artifactId>"
+      }
+    },
+    {
+      "from": "monitor",
+      "to": "rabbitmq",
+      "protocol": "AMQP",
+      "label": "broker",
+      "evidence": {
+        "file": "monitor-dashboard/pom.xml",
+        "line": 31,
+        "snippet": "<artifactId>spring-cloud-starter-bus-amqp</artifactId>"
+      }
+    },
+    {
+      "from": "turbine",
+      "to": "rabbitmq",
+      "protocol": "AMQP",
+      "label": "broker",
+      "evidence": {
+        "file": "turbine/pom.xml",
+        "line": 43,
+        "snippet": "<artifactId>spring-cloud-netflix-turbine-amqp</artifactId>"
+      }
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,218 @@
+{
+  "system": "ewolff/microservice @ a2aed7d66ce4bc5158cfbe47cb3502079847cce4",
+  "services": [
+    {
+      "serviceId": "eureka",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    },
+    {
+      "serviceId": "customer",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    },
+    {
+      "serviceId": "catalog",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    },
+    {
+      "serviceId": "order",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    },
+    {
+      "serviceId": "zuul",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    },
+    {
+      "serviceId": "turbine",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    }
+  ],
+  "infra": [
+    {
+      "id": "uzytkownik",
+      "role": "actor",
+      "technology": "person",
+      "evidence": {
+        "file": "docker/docker-compose.yml",
+        "line": 23,
+        "snippet": "- \"8080:8080\""
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "uzytkownik",
+      "to": "zuul",
+      "protocol": "HTTP",
+      "label": "port 8080:8080",
+      "evidence": {
+        "file": "docker/docker-compose.yml",
+        "line": 23,
+        "snippet": "- \"8080:8080\""
+      }
+    },
+    {
+      "from": "zuul",
+      "to": "order",
+      "protocol": "HTTP",
+      "label": "domyslna trasa Zuula /order",
+      "evidence": {
+        "file": "microservice-demo/microservice-demo-zuul-server/src/main/java/com/ewolff/microservice/zuulserver/ZuulApplication.java",
+        "line": 8,
+        "snippet": "@EnableZuulProxy"
+      }
+    },
+    {
+      "from": "zuul",
+      "to": "customer",
+      "protocol": "HTTP",
+      "label": "domyslna trasa Zuula /customer",
+      "evidence": {
+        "file": "microservice-demo/microservice-demo-zuul-server/src/main/java/com/ewolff/microservice/zuulserver/ZuulApplication.java",
+        "line": 8,
+        "snippet": "@EnableZuulProxy"
+      }
+    },
+    {
+      "from": "zuul",
+      "to": "catalog",
+      "protocol": "HTTP",
+      "label": "domyslna trasa Zuula /catalog",
+      "evidence": {
+        "file": "microservice-demo/microservice-demo-zuul-server/src/main/java/com/ewolff/microservice/zuulserver/ZuulApplication.java",
+        "line": 8,
+        "snippet": "@EnableZuulProxy"
+      }
+    },
+    {
+      "from": "order",
+      "to": "customer",
+      "protocol": "HTTP",
+      "label": "GET /customer",
+      "evidence": {
+        "file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/clients/CustomerClient.java",
+        "line": 62,
+        "snippet": "customerURL() + customerId, String.class);"
+      }
+    },
+    {
+      "from": "order",
+      "to": "catalog",
+      "protocol": "HTTP",
+      "label": "GET /catalog",
+      "evidence": {
+        "file": "microservice-demo/microservice-demo-order/src/main/java/com/ewolff/microservice/order/clients/CatalogClient.java",
+        "line": 112,
+        "snippet": "return restTemplate.getForObject(catalogURL() + itemId, Item.class);"
+      }
+    },
+    {
+      "from": "order",
+      "to": "eureka",
+      "protocol": "HTTP",
+      "label": "rejestracja",
+      "evidence": {
+        "file": "microservice-demo/microservice-demo-order/src/main/resources/application.properties",
+        "line": 6,
+        "snippet": "eureka.client.serviceUrl.defaultZone=http://eureka:8761/eureka/"
+      }
+    },
+    {
+      "from": "customer",
+      "to": "eureka",
+      "protocol": "HTTP",
+      "label": "rejestracja",
+      "evidence": {
+        "file": "microservice-demo/microservice-demo-customer/src/main/resources/application.properties",
+        "line": 6,
+        "snippet": "eureka.client.serviceUrl.defaultZone=http://eureka:8761/eureka/"
+      }
+    },
+    {
+      "from": "catalog",
+      "to": "eureka",
+      "protocol": "HTTP",
+      "label": "rejestracja",
+      "evidence": {
+        "file": "microservice-demo/microservice-demo-catalog/src/main/resources/application.properties",
+        "line": 6,
+        "snippet": "eureka.client.serviceUrl.defaultZone=http://eureka:8761/eureka/"
+      }
+    },
+    {
+      "from": "zuul",
+      "to": "eureka",
+      "protocol": "HTTP",
+      "label": "rejestracja",
+      "evidence": {
+        "file": "microservice-demo/microservice-demo-zuul-server/src/main/resources/bootstrap.yml",
+        "line": 11,
+        "snippet": "defaultZone: http://eureka:8761/eureka/"
+      }
+    },
+    {
+      "from": "turbine",
+      "to": "eureka",
+      "protocol": "HTTP",
+      "label": "rejestracja",
+      "evidence": {
+        "file": "microservice-demo/microservice-demo-turbine-server/src/main/resources/application.yml",
+        "line": 7,
+        "snippet": "defaultZone: http://eureka:8761/eureka/"
+      }
+    },
+    {
+      "from": "turbine",
+      "to": "order",
+      "protocol": "HTTP",
+      "label": "metryki Hystrix",
+      "evidence": {
+        "file": "microservice-demo/microservice-demo-turbine-server/src/main/resources/application.yml",
+        "line": 17,
+        "snippet": "appConfig: order"
+      }
+    }
+  ],
+  "warnings": []
+}

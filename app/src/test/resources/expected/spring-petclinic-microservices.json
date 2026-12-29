@@ -1,0 +1,468 @@
+{
+  "system": "spring-petclinic/spring-petclinic-microservices @ 0c39b29a45925503fabdffa810e25ca330b21f17",
+  "services": [
+    {
+      "serviceId": "config-server",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    },
+    {
+      "serviceId": "discovery-server",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    },
+    {
+      "serviceId": "customers-service",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    },
+    {
+      "serviceId": "visits-service",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    },
+    {
+      "serviceId": "vets-service",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    },
+    {
+      "serviceId": "genai-service",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    },
+    {
+      "serviceId": "api-gateway",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    },
+    {
+      "serviceId": "admin-server",
+      "responsibility": null,
+      "exposes": [],
+      "calls": [],
+      "publishes": [],
+      "consumes": [],
+      "stores": [],
+      "flows": [],
+      "unresolved": []
+    }
+  ],
+  "infra": [
+    {
+      "id": "uzytkownik",
+      "role": "actor",
+      "technology": "person",
+      "evidence": {
+        "file": "docker-compose.yml",
+        "line": 115,
+        "snippet": "- 8080:8080"
+      }
+    },
+    {
+      "id": "tracing-server",
+      "role": "monitoring",
+      "technology": "openzipkin/zipkin:3.6.1",
+      "evidence": {
+        "file": "docker-compose.yml",
+        "line": 118,
+        "snippet": "image: openzipkin/zipkin:3.6.1"
+      }
+    },
+    {
+      "id": "grafana-server",
+      "role": "monitoring",
+      "technology": "Grafana",
+      "evidence": {
+        "file": "docker-compose.yml",
+        "line": 145,
+        "snippet": "build: ./docker/grafana"
+      }
+    },
+    {
+      "id": "prometheus-server",
+      "role": "monitoring",
+      "technology": "Prometheus",
+      "evidence": {
+        "file": "docker-compose.yml",
+        "line": 155,
+        "snippet": "build: ./docker/prometheus"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "uzytkownik",
+      "to": "api-gateway",
+      "protocol": "HTTP",
+      "label": "port 8080:8080",
+      "evidence": {
+        "file": "docker-compose.yml",
+        "line": 115,
+        "snippet": "- 8080:8080"
+      }
+    },
+    {
+      "from": "api-gateway",
+      "to": "customers-service",
+      "protocol": "HTTP",
+      "label": "trasa bramy",
+      "evidence": {
+        "file": "spring-petclinic-api-gateway/src/main/resources/application.yml",
+        "line": 36,
+        "snippet": "uri: lb://customers-service"
+      }
+    },
+    {
+      "from": "api-gateway",
+      "to": "visits-service",
+      "protocol": "HTTP",
+      "label": "trasa bramy",
+      "evidence": {
+        "file": "spring-petclinic-api-gateway/src/main/resources/application.yml",
+        "line": 30,
+        "snippet": "uri: lb://visits-service"
+      }
+    },
+    {
+      "from": "api-gateway",
+      "to": "vets-service",
+      "protocol": "HTTP",
+      "label": "trasa bramy",
+      "evidence": {
+        "file": "spring-petclinic-api-gateway/src/main/resources/application.yml",
+        "line": 24,
+        "snippet": "uri: lb://vets-service"
+      }
+    },
+    {
+      "from": "api-gateway",
+      "to": "genai-service",
+      "protocol": "HTTP",
+      "label": "trasa bramy",
+      "evidence": {
+        "file": "spring-petclinic-api-gateway/src/main/resources/application.yml",
+        "line": 42,
+        "snippet": "uri: lb://genai-service"
+      }
+    },
+    {
+      "from": "genai-service",
+      "to": "customers-service",
+      "protocol": "HTTP",
+      "label": "GET /owners",
+      "evidence": {
+        "file": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/AIDataProvider.java",
+        "line": 43,
+        "snippet": ".uri(CUSTOMERS_SERVICE_URL + \"/owners\")"
+      }
+    },
+    {
+      "from": "genai-service",
+      "to": "vets-service",
+      "protocol": "HTTP",
+      "label": "GET /vets",
+      "evidence": {
+        "file": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/VectorStoreController.java",
+        "line": 71,
+        "snippet": ".uri(vetsHostname + \"vets\")"
+      }
+    },
+    {
+      "from": "customers-service",
+      "to": "discovery-server",
+      "protocol": "HTTP",
+      "label": "rejestracja",
+      "evidence": {
+        "file": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/CustomersServiceApplication.java",
+        "line": 25,
+        "snippet": "@EnableDiscoveryClient"
+      }
+    },
+    {
+      "from": "visits-service",
+      "to": "discovery-server",
+      "protocol": "HTTP",
+      "label": "rejestracja",
+      "evidence": {
+        "file": "spring-petclinic-visits-service/src/main/java/org/springframework/samples/petclinic/visits/VisitsServiceApplication.java",
+        "line": 25,
+        "snippet": "@EnableDiscoveryClient"
+      }
+    },
+    {
+      "from": "vets-service",
+      "to": "discovery-server",
+      "protocol": "HTTP",
+      "label": "rejestracja",
+      "evidence": {
+        "file": "spring-petclinic-vets-service/src/main/java/org/springframework/samples/petclinic/vets/VetsServiceApplication.java",
+        "line": 27,
+        "snippet": "@EnableDiscoveryClient"
+      }
+    },
+    {
+      "from": "genai-service",
+      "to": "discovery-server",
+      "protocol": "HTTP",
+      "label": "rejestracja",
+      "evidence": {
+        "file": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/GenAIServiceApplication.java",
+        "line": 25,
+        "snippet": "@EnableDiscoveryClient"
+      }
+    },
+    {
+      "from": "api-gateway",
+      "to": "discovery-server",
+      "protocol": "HTTP",
+      "label": "rejestracja",
+      "evidence": {
+        "file": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/ApiGatewayApplication.java",
+        "line": 43,
+        "snippet": "@EnableDiscoveryClient"
+      }
+    },
+    {
+      "from": "admin-server",
+      "to": "discovery-server",
+      "protocol": "HTTP",
+      "label": "rejestracja",
+      "evidence": {
+        "file": "spring-petclinic-admin-server/src/main/java/org/springframework/samples/petclinic/admin/SpringBootAdminApplication.java",
+        "line": 25,
+        "snippet": "@EnableDiscoveryClient"
+      }
+    },
+    {
+      "from": "customers-service",
+      "to": "config-server",
+      "protocol": "HTTP",
+      "label": "konfiguracja",
+      "evidence": {
+        "file": "spring-petclinic-customers-service/src/main/resources/application.yml",
+        "line": 23,
+        "snippet": "import: configserver:http://config-server:8888"
+      }
+    },
+    {
+      "from": "visits-service",
+      "to": "config-server",
+      "protocol": "HTTP",
+      "label": "konfiguracja",
+      "evidence": {
+        "file": "spring-petclinic-visits-service/src/main/resources/application.yml",
+        "line": 21,
+        "snippet": "import: configserver:http://config-server:8888"
+      }
+    },
+    {
+      "from": "vets-service",
+      "to": "config-server",
+      "protocol": "HTTP",
+      "label": "konfiguracja",
+      "evidence": {
+        "file": "spring-petclinic-vets-service/src/main/resources/application.yml",
+        "line": 24,
+        "snippet": "import: configserver:http://config-server:8888"
+      }
+    },
+    {
+      "from": "genai-service",
+      "to": "config-server",
+      "protocol": "HTTP",
+      "label": "konfiguracja",
+      "evidence": {
+        "file": "spring-petclinic-genai-service/src/main/resources/application.yml",
+        "line": 46,
+        "snippet": "import: configserver:http://config-server:8888"
+      }
+    },
+    {
+      "from": "api-gateway",
+      "to": "config-server",
+      "protocol": "HTTP",
+      "label": "konfiguracja",
+      "evidence": {
+        "file": "spring-petclinic-api-gateway/src/main/resources/application.yml",
+        "line": 61,
+        "snippet": "import: configserver:http://config-server:8888"
+      }
+    },
+    {
+      "from": "admin-server",
+      "to": "config-server",
+      "protocol": "HTTP",
+      "label": "konfiguracja",
+      "evidence": {
+        "file": "spring-petclinic-admin-server/src/main/resources/application.yml",
+        "line": 17,
+        "snippet": "import: configserver:http://config-server:8888"
+      }
+    },
+    {
+      "from": "discovery-server",
+      "to": "config-server",
+      "protocol": "HTTP",
+      "label": "konfiguracja",
+      "evidence": {
+        "file": "spring-petclinic-discovery-server/src/main/resources/application.yml",
+        "line": 20,
+        "snippet": "import: configserver:http://config-server:8888"
+      }
+    },
+    {
+      "from": "customers-service",
+      "to": "tracing-server",
+      "protocol": "HTTP",
+      "label": "slady",
+      "evidence": {
+        "file": "spring-petclinic-customers-service/pom.xml",
+        "line": 49,
+        "snippet": "<artifactId>spring-boot-starter-zipkin</artifactId>"
+      }
+    },
+    {
+      "from": "visits-service",
+      "to": "tracing-server",
+      "protocol": "HTTP",
+      "label": "slady",
+      "evidence": {
+        "file": "spring-petclinic-visits-service/pom.xml",
+        "line": 48,
+        "snippet": "<artifactId>spring-boot-starter-zipkin</artifactId>"
+      }
+    },
+    {
+      "from": "vets-service",
+      "to": "tracing-server",
+      "protocol": "HTTP",
+      "label": "slady",
+      "evidence": {
+        "file": "spring-petclinic-vets-service/pom.xml",
+        "line": 57,
+        "snippet": "<artifactId>spring-boot-starter-zipkin</artifactId>"
+      }
+    },
+    {
+      "from": "genai-service",
+      "to": "tracing-server",
+      "protocol": "HTTP",
+      "label": "slady",
+      "evidence": {
+        "file": "spring-petclinic-genai-service/pom.xml",
+        "line": 61,
+        "snippet": "<artifactId>spring-boot-starter-zipkin</artifactId>"
+      }
+    },
+    {
+      "from": "api-gateway",
+      "to": "tracing-server",
+      "protocol": "HTTP",
+      "label": "slady",
+      "evidence": {
+        "file": "spring-petclinic-api-gateway/pom.xml",
+        "line": 62,
+        "snippet": "<artifactId>spring-boot-starter-zipkin</artifactId>"
+      }
+    },
+    {
+      "from": "prometheus-server",
+      "to": "api-gateway",
+      "protocol": "HTTP",
+      "label": "metryki",
+      "evidence": {
+        "file": "docker/prometheus/prometheus.yml",
+        "line": 17,
+        "snippet": "- targets: ['api-gateway:8080']"
+      }
+    },
+    {
+      "from": "prometheus-server",
+      "to": "customers-service",
+      "protocol": "HTTP",
+      "label": "metryki",
+      "evidence": {
+        "file": "docker/prometheus/prometheus.yml",
+        "line": 22,
+        "snippet": "- targets: ['customers-service:8081']"
+      }
+    },
+    {
+      "from": "prometheus-server",
+      "to": "visits-service",
+      "protocol": "HTTP",
+      "label": "metryki",
+      "evidence": {
+        "file": "docker/prometheus/prometheus.yml",
+        "line": 27,
+        "snippet": "- targets: ['visits-service:8082']"
+      }
+    },
+    {
+      "from": "prometheus-server",
+      "to": "vets-service",
+      "protocol": "HTTP",
+      "label": "metryki",
+      "evidence": {
+        "file": "docker/prometheus/prometheus.yml",
+        "line": 32,
+        "snippet": "- targets: ['vets-service:8083']"
+      }
+    },
+    {
+      "from": "grafana-server",
+      "to": "prometheus-server",
+      "protocol": "HTTP",
+      "label": "zrodlo danych",
+      "evidence": {
+        "file": "docker/grafana/provisioning/datasources/all.yml",
+        "line": 10,
+        "snippet": "url: http://prometheus-server:9090"
+      }
+    }
+  ],
+  "warnings": []
+}
