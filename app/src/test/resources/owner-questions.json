@@ -1,0 +1,189 @@
+[
+  {
+    "id": "D1a",
+    "repository": "microservice-kafka",
+    "owner": "order",
+    "question": "Jakie dane zawiera zdarzenie wysyłane po złożeniu zamówienia i czy jest w nich adres e-mail klienta?",
+    "evidence": [
+      [
+        "OrderService.java:33-34"
+      ],
+      [
+        "Customer.java:28",
+        "Customer.java:42-43"
+      ]
+    ],
+    "notInCode": false
+  },
+  {
+    "id": "D2a",
+    "repository": "microservice-kafka",
+    "owner": "order",
+    "question": "Kogo i jak serwis powiadamia o usunięciu zamówienia?",
+    "evidence": [
+      [
+        "OrderController.java:71-74"
+      ]
+    ],
+    "notInCode": false
+  },
+  {
+    "id": "D2b",
+    "repository": "microservice-kafka",
+    "owner": "shipping",
+    "question": "Co się stanie, gdy z topiku order przyjdzie drugie zdarzenie z tym samym numerem zamówienia?",
+    "evidence": [
+      [
+        "ShipmentService.java:24-25"
+      ]
+    ],
+    "notInCode": false
+  },
+  {
+    "id": "D2c",
+    "repository": "microservice-kafka",
+    "owner": "invoicing",
+    "question": "Co się stanie, gdy z topiku order przyjdzie drugie zdarzenie z tym samym numerem zamówienia?",
+    "evidence": [
+      [
+        "InvoiceService.java:24-25"
+      ]
+    ],
+    "notInCode": false
+  },
+  {
+    "id": "D3a",
+    "repository": "spring-petclinic-microservices",
+    "owner": "visits-service",
+    "question": "Czy można pobrać wszystkie wizyty z danego dnia i jakie dane właściciela zna wizyta?",
+    "evidence": [
+      [
+        "VisitRepository.java:35-37",
+        "VisitResource.java:67-74"
+      ],
+      [
+        "Visit.java:48-49"
+      ]
+    ],
+    "notInCode": false
+  },
+  {
+    "id": "D3b",
+    "repository": "spring-petclinic-microservices",
+    "owner": "customers-service",
+    "question": "Skąd wziąć telefon właściciela, znając tylko id zwierzęcia?",
+    "evidence": [
+      [
+        "Owner.java:62-65",
+        "Owner.java:126-127",
+        "OwnerResource.java:67-77"
+      ],
+      [
+        "PetDetails.java:26-40",
+        "PetResource.java:75-80",
+        "Pet.java:52-54",
+        "Pet.java:97-98"
+      ]
+    ],
+    "notInCode": false
+  },
+  {
+    "id": "D4a",
+    "repository": "ewolff-microservice",
+    "owner": "order",
+    "question": "Co się dzieje w serwisie, gdy catalog albo customer nie odpowiada?",
+    "evidence": [
+      [
+        "CatalogClient.java:83-94"
+      ],
+      [
+        "CustomerClient.java:58-68",
+        "CustomerClient.java:86-90"
+      ],
+      [
+        "OrderController.java:38-45"
+      ]
+    ],
+    "notInCode": false
+  },
+  {
+    "id": "Z2a",
+    "repository": "ewolff-microservice",
+    "owner": "order",
+    "question": "Do czego serwis potrzebuje serwisu customer?",
+    "evidence": [
+      [
+        "OrderService.java:29"
+      ],
+      [
+        "OrderController.java:43-45",
+        "CustomerClient.java:86-89"
+      ]
+    ],
+    "notInCode": false
+  },
+  {
+    "id": "Z3a",
+    "repository": "spring-petclinic-microservices",
+    "owner": "genai-service",
+    "question": "Skąd czat bierze listę weterynarzy i kiedy jest ona odświeżana?",
+    "evidence": [
+      [
+        "VectorStoreController.java:51-72"
+      ],
+      [
+        "AIDataProvider.java:58-64",
+        "PetclinicTools.java:53-57"
+      ]
+    ],
+    "notInCode": false
+  },
+  {
+    "id": "Z3b",
+    "repository": "spring-petclinic-microservices",
+    "owner": "vets-service",
+    "question": "Czy można dodać nowego weterynarza?",
+    "evidence": [
+      [
+        "VetResource.java:34-47"
+      ]
+    ],
+    "notInCode": false
+  },
+  {
+    "id": "Z1a",
+    "repository": "microservice-kafka",
+    "owner": "infrastruktura",
+    "question": "Co używa Zookeepera i jaka jest wersja Kafki?",
+    "evidence": [
+      [
+        "docker-compose.yml:12",
+        "docker-compose.yml:7-8"
+      ],
+      [
+        "docker-compose.yml:6"
+      ]
+    ],
+    "notInCode": false
+  },
+  {
+    "id": "Z4a",
+    "repository": "microservice-kafka",
+    "owner": "order",
+    "question": "Ile zamówień na sekundę obsłuży ten serwis?",
+    "evidence": [],
+    "notInCode": true
+  },
+  {
+    "id": "Z4b",
+    "repository": "microservice-kafka",
+    "owner": "infrastruktura",
+    "question": "Ile partycji ma topik order i ilu klientów dziennie korzysta z systemu?",
+    "evidence": [
+      [
+        "docker-compose.yml:13"
+      ]
+    ],
+    "notInCode": true
+  }
+]
