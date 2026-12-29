@@ -1,0 +1,17 @@
+.root { -fx-font-size: 13px; }
+.code-list { -fx-font-family: "Consolas", "Menlo", "DejaVu Sans Mono", monospace; }
+.code-list .list-cell { -fx-background-color: white; -fx-text-fill: #1f1f1f; -fx-padding: 1 8 1 8; }
+.code-list .list-cell.evidence-line { -fx-background-color: #fff1b8; -fx-font-weight: bold; }
+.section-title { -fx-font-weight: bold; -fx-padding: 6 0 2 0; }
+.status-running { -fx-text-fill: #0b57d0; }
+.status-done { -fx-text-fill: #146c2e; }
+.status-skipped { -fx-text-fill: #6b5b00; }
+.status-failed, .error { -fx-text-fill: #b3261e; }
+.check-result { -fx-text-fill: #146c2e; }
+.flow-summary { -fx-font-weight: bold; }
+.hint { -fx-text-fill: #5f6368; }
+.chat-card { -fx-padding: 8; -fx-background-radius: 6; -fx-background-color: white; -fx-border-color: #d0d4d9; -fx-border-radius: 6; }
+.chat-architect { -fx-background-color: #e8f0fe; }
+.chat-proposal { -fx-border-color: #146c2e; }
+.chat-author, .chat-change { -fx-font-weight: bold; }
+.chat-objection { -fx-text-fill: #b3261e; }
